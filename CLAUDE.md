@@ -49,6 +49,8 @@ MongoDB and Chroma, from the repo root (needs Docker running):
 Backend, from `backend/`:
 
 - Install: `python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
+- Load criteria into Chroma: `python -m app.data.criteria`
+- Check criteria wording against the published pages (needs internet): `python -m app.data.verify_criteria`
 - Run: `uvicorn app.main:app --reload` (http://localhost:8000)
 - Test: `pytest` (tests that need MongoDB or Chroma are skipped if they are not running)
 

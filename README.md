@@ -29,8 +29,11 @@ cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
+python -m app.data.criteria
 uvicorn app.main:app --reload
 ```
+
+`python -m app.data.criteria` loads the placeholder criteria library into Chroma. The first run downloads an embedding model of about 80 MB. The library quotes published sources only. It is not community-approved.
 
 **Frontend** (http://localhost:3000):
 
