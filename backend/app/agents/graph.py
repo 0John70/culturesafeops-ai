@@ -12,6 +12,7 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agents.citation import CitationResult, check_citation
 from app.agents.stubs import CRITERIA, stub_critic, stub_recommend
 
 logger = logging.getLogger(__name__)
@@ -29,12 +30,13 @@ class FindingState(TypedDict, total=False):
     timestamp: str
 
 
-def citation_is_valid(state: FindingState) -> bool:
-    """Plain code, not an LLM. The full version belongs to the citation check card."""
-    return (
-        state["criterion_id"] in CRITERIA
-        and state["quoted_passage"] != ""
-        and state["quoted_passage"] in state["source_text"]
+def _check_citation(state: FindingState) -> CitationResult:
+    # .get: an LLM reply with a field missing should be blocked, not crash the run.
+    return check_citation(
+        state.get("criterion_id"),
+        state.get("quoted_passage"),
+        state["source_text"],
+        CRITERIA,
     )
 
 
@@ -44,9 +46,10 @@ def _now() -> str:
 
 def block(state: FindingState) -> FindingState:
     logger.warning(
-        "Blocked finding: document=%s criterion=%s",
+        "Blocked finding: document=%s criterion=%s reason=%s",
         state["document_id"],
-        state["criterion_id"],
+        state.get("criterion_id"),
+        _check_citation(state).reason,
     )
     return {"status": "blocked", "timestamp": _now()}
 
@@ -106,7 +109,7 @@ def build_graph(
         return {"critic_verdict": critic(state, state["source_text"])}
 
     def route_after_critic(state: FindingState) -> str:
-        return "review" if citation_is_valid(state) else "block"
+        return "review" if _check_citation(state).valid else "block"
 
     graph = StateGraph(FindingState)
     graph.add_node("recommend", recommend_node)

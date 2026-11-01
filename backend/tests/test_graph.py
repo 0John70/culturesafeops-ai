@@ -109,6 +109,29 @@ def test_failed_citation_is_blocked_and_never_reaches_the_reviewer(
     assert graph.get_state(CONFIG).next == ()
 
 
+def test_reply_with_missing_fields_is_blocked_not_a_crash():
+    graph = build_graph(
+        InMemorySaver(),
+        recommend=lambda source_text, document_id: {"proposed_change": "Anything."},
+    )
+
+    result = graph.invoke(START_STATE, CONFIG)
+
+    assert result["status"] == "blocked"
+
+
+def test_blocked_finding_logs_the_reason(caplog):
+    graph = build_graph(
+        InMemorySaver(),
+        recommend=bad_recommend("NOT-IN-LIBRARY", "Take the analgesic as directed"),
+    )
+
+    graph.invoke(START_STATE, CONFIG)
+
+    assert "reason=criterion_not_in_library" in caplog.text
+    assert "document=doc-1" in caplog.text
+
+
 @pytest.mark.parametrize(
     "decision",
     [
