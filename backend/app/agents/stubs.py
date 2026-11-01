@@ -5,13 +5,10 @@ The real versions replace these once the LLM provider is decided.
 
 from typing import TypedDict
 
-# PLACEHOLDER criterion, not community-approved. Source: WCAG 2.2, Success Criterion 3.1.3.
-CRITERIA = {
-    "WCAG-3.1.3": (
-        "A mechanism is available for identifying specific definitions of words or "
-        "phrases used in an unusual or restricted way, including idioms and jargon."
-    ),
-}
+from app.data.criteria import load_library
+
+# Passages are labelled PLACEHOLDER in the library. They are not community-approved.
+CRITERIA = {criterion.id: criterion.passage for criterion in load_library()}
 
 
 class Recommendation(TypedDict):
