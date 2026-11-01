@@ -12,12 +12,14 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agents.citation import CitationResult, check_citation
 from app.agents.stubs import CRITERIA, stub_critic, stub_recommend
 
 logger = logging.getLogger(__name__)
 
 
 class FindingState(TypedDict, total=False):
+    finding_id: str
     document_id: str
     source_text: str  # never changed by the graph, even when a reviewer edits a finding
     criterion_id: str
@@ -26,15 +28,17 @@ class FindingState(TypedDict, total=False):
     critic_verdict: str
     status: Literal["blocked", "pending", "approved", "edited", "rejected"]
     reviewer: str
+    block_reason: str
     timestamp: str
 
 
-def citation_is_valid(state: FindingState) -> bool:
-    """Plain code, not an LLM. The full version belongs to the citation check card."""
-    return (
-        state["criterion_id"] in CRITERIA
-        and state["quoted_passage"] != ""
-        and state["quoted_passage"] in state["source_text"]
+def _check_citation(state: FindingState) -> CitationResult:
+    # .get: an LLM reply with a field missing should be blocked, not crash the run.
+    return check_citation(
+        state.get("criterion_id"),
+        state.get("quoted_passage"),
+        state["source_text"],
+        CRITERIA,
     )
 
 
@@ -43,12 +47,14 @@ def _now() -> str:
 
 
 def block(state: FindingState) -> FindingState:
+    reason = _check_citation(state).reason
     logger.warning(
-        "Blocked finding: document=%s criterion=%s",
+        "Blocked finding: document=%s criterion=%s reason=%s",
         state["document_id"],
-        state["criterion_id"],
+        state.get("criterion_id"),
+        reason,
     )
-    return {"status": "blocked", "timestamp": _now()}
+    return {"status": "blocked", "block_reason": reason, "timestamp": _now()}
 
 
 def _decision_error(decision) -> str | None:
@@ -93,6 +99,7 @@ def build_graph(
     checkpointer,
     recommend: Callable = stub_recommend,
     critic: Callable = stub_critic,
+    store_finding: Callable[[FindingState], None] = lambda state: None,
 ):
     """The agents are parameters so tests can force a bad citation, and real agents can be swapped in."""
 
@@ -106,19 +113,30 @@ def build_graph(
         return {"critic_verdict": critic(state, state["source_text"])}
 
     def route_after_critic(state: FindingState) -> str:
-        return "review" if citation_is_valid(state) else "block"
+        return "record_pending" if _check_citation(state).valid else "block"
+
+    # Saving is its own step, not part of review(), because review() re-runs on resume.
+    def record_node(state: FindingState) -> FindingState:
+        store_finding(state)
+        return {}
 
     graph = StateGraph(FindingState)
     graph.add_node("recommend", recommend_node)
     graph.add_node("critic", critic_node)
     graph.add_node("review", review)
     graph.add_node("block", block)
+    graph.add_node("record_pending", record_node)
+    graph.add_node("record_outcome", record_node)
 
     graph.add_edge(START, "recommend")
     graph.add_edge("recommend", "critic")
-    graph.add_conditional_edges("critic", route_after_critic, ["review", "block"])
-    graph.add_edge("review", END)
-    graph.add_edge("block", END)
+    graph.add_conditional_edges(
+        "critic", route_after_critic, ["record_pending", "block"]
+    )
+    graph.add_edge("record_pending", "review")
+    graph.add_edge("review", "record_outcome")
+    graph.add_edge("block", "record_outcome")
+    graph.add_edge("record_outcome", END)
 
     # The checkpointer saves state at each step, which is what makes pausing possible.
     return graph.compile(checkpointer=checkpointer)
