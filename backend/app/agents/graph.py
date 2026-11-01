@@ -1,0 +1,124 @@
+"""Proof of concept for the review flow:
+
+recommend -> critic -> citation failed? -> blocked (hidden from the reviewer)
+                    -> citation passed? -> pause for the reviewer -> resume with the decision
+"""
+
+import logging
+from collections.abc import Callable
+from datetime import datetime, timezone
+from typing import Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+
+from app.agents.stubs import CRITERIA, stub_critic, stub_recommend
+
+logger = logging.getLogger(__name__)
+
+
+class FindingState(TypedDict, total=False):
+    document_id: str
+    source_text: str  # never changed by the graph, even when a reviewer edits a finding
+    criterion_id: str
+    quoted_passage: str
+    proposed_change: str
+    critic_verdict: str
+    status: Literal["blocked", "pending", "approved", "edited", "rejected"]
+    reviewer: str
+    timestamp: str
+
+
+def citation_is_valid(state: FindingState) -> bool:
+    """Plain code, not an LLM. The full version belongs to the citation check card."""
+    return (
+        state["criterion_id"] in CRITERIA
+        and state["quoted_passage"] != ""
+        and state["quoted_passage"] in state["source_text"]
+    )
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def block(state: FindingState) -> FindingState:
+    logger.warning(
+        "Blocked finding: document=%s criterion=%s",
+        state["document_id"],
+        state["criterion_id"],
+    )
+    return {"status": "blocked", "timestamp": _now()}
+
+
+def _decision_error(decision) -> str | None:
+    if not isinstance(decision, dict) or not decision.get("reviewer"):
+        return "A decision must name the reviewer"
+    action = decision.get("action")
+    if action not in ("approve", "edit", "reject"):
+        return f"Unknown reviewer action: {action}"
+    if action == "edit" and not decision.get("proposed_change"):
+        return "An edit must include the new proposed change"
+    return None
+
+
+def review(state: FindingState) -> FindingState:
+    # LangGraph re-runs this whole node on resume, so nothing before interrupt()
+    # should have side effects. The first run pauses here; the resume returns the decision.
+    request = {
+        "criterion_id": state["criterion_id"],
+        "quoted_passage": state["quoted_passage"],
+        "proposed_change": state["proposed_change"],
+        "critic_verdict": state["critic_verdict"],
+    }
+    decision = interrupt(request)
+
+    # Ask again rather than raise: LangGraph saves resume values, so raising here
+    # would replay the same bad decision on every retry and the finding would be stuck.
+    while error := _decision_error(decision):
+        decision = interrupt({**request, "error": error})
+
+    update: FindingState = {"reviewer": decision["reviewer"], "timestamp": _now()}
+    if decision["action"] == "approve":
+        update["status"] = "approved"
+    elif decision["action"] == "reject":
+        update["status"] = "rejected"
+    else:
+        update["status"] = "edited"
+        update["proposed_change"] = decision["proposed_change"]
+    return update
+
+
+def build_graph(
+    checkpointer,
+    recommend: Callable = stub_recommend,
+    critic: Callable = stub_critic,
+):
+    """The agents are parameters so tests can force a bad citation, and real agents can be swapped in."""
+
+    def recommend_node(state: FindingState) -> FindingState:
+        return {
+            **recommend(state["source_text"], state["document_id"]),
+            "status": "pending",
+        }
+
+    def critic_node(state: FindingState) -> FindingState:
+        return {"critic_verdict": critic(state, state["source_text"])}
+
+    def route_after_critic(state: FindingState) -> str:
+        return "review" if citation_is_valid(state) else "block"
+
+    graph = StateGraph(FindingState)
+    graph.add_node("recommend", recommend_node)
+    graph.add_node("critic", critic_node)
+    graph.add_node("review", review)
+    graph.add_node("block", block)
+
+    graph.add_edge(START, "recommend")
+    graph.add_edge("recommend", "critic")
+    graph.add_conditional_edges("critic", route_after_critic, ["review", "block"])
+    graph.add_edge("review", END)
+    graph.add_edge("block", END)
+
+    # The checkpointer saves state at each step, which is what makes pausing possible.
+    return graph.compile(checkpointer=checkpointer)
