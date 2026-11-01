@@ -6,3 +6,6 @@ chromadb-client==1.5.9
 onnxruntime==1.31.1
 tokenizers==0.23.3
 langgraph-checkpoint-mongodb==0.5.1
+pypdf==6.21.4
+# FastAPI needs this to receive uploaded files.
+python-multipart==0.0.33

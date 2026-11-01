@@ -17,6 +17,10 @@ class ReviewFlowError(Exception):
     """The finding is not in a state where this action is allowed."""
 
 
+class FindingNotFound(ReviewFlowError):
+    pass
+
+
 def _text_or_none(value: object) -> str | None:
     # Agent replies can hold the wrong type. A blocked finding must still be recorded.
     return value if isinstance(value, str) else None
@@ -70,9 +74,19 @@ def start_finding(graph, finding_id: str, document_id: str, source_text: str) ->
     )
 
 
+def review_document(graph, document: dict) -> None:
+    """Runs every chunk. Safe to repeat: chunks already started are skipped."""
+    for chunk in document["chunks"]:
+        finding_id = f"{document['_id']}-{chunk['index']}"
+        if not graph.get_state(_config(finding_id)).values:
+            start_finding(graph, finding_id, document["_id"], chunk["text"])
+
+
 def submit_decision(graph, finding_id: str, decision: dict) -> dict:
     """If the decision is invalid, the result's interrupt holds the error and it stays pending."""
     config = _config(finding_id)
+    if not graph.get_state(config).values:
+        raise FindingNotFound(f"Finding {finding_id} does not exist")
     if graph.get_state(config).next != ("review",):
         raise ReviewFlowError(f"Finding {finding_id} is not waiting for a decision")
     return graph.invoke(Command(resume=decision), config)

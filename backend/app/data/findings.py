@@ -35,3 +35,11 @@ def get_finding(database: Database, finding_id: str) -> Finding | None:
     if record is None:
         return None
     return Finding(id=record.pop("_id"), **record)
+
+
+def list_reviewable_findings(database: Database, document_id: str) -> list[Finding]:
+    """Blocked findings are left out here, so they can never be shown as advice."""
+    records = database["findings"].find(
+        {"document_id": document_id, "status": {"$ne": "blocked"}}
+    )
+    return [Finding(id=record.pop("_id"), **record) for record in records]

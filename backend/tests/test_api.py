@@ -1,0 +1,148 @@
+import pytest
+from fastapi.testclient import TestClient
+
+import app.main as main
+from app.agents.review_flow import build_saved_graph
+from app.data.stores import get_shared_database
+from tests.conftest import make_pdf
+
+# Synthetic text written for these tests.
+TEXT = "Take the analgesic as directed. Call the clinic if you feel unwell."
+
+
+@pytest.fixture
+def client(database):
+    main.app.dependency_overrides[get_shared_database] = lambda: database
+    yield TestClient(main.app)
+    main.app.dependency_overrides.clear()
+
+
+def upload(client, data=None):
+    return client.post(
+        "/api/documents",
+        files={"file": ("sheet.pdf", data or make_pdf(TEXT), "application/pdf")},
+    )
+
+
+def reviewed_finding(client):
+    document_id = upload(client).json()["document_id"]
+    return client.post(f"/api/documents/{document_id}/review").json()["findings"][0]
+
+
+def test_upload_returns_the_document_details(client):
+    response = upload(client)
+
+    assert response.status_code == 201
+    assert response.json()["filename"] == "sheet.pdf"
+    assert response.json()["chunk_count"] == 1
+
+
+@pytest.mark.parametrize(
+    "data, status, message",
+    [
+        (b"not a pdf", 422, "not a PDF"),
+        (make_pdf(""), 422, "no selectable text"),
+        (b"%PDF-" + b"x" * (10 * 1024 * 1024), 413, "10 MB"),
+    ],
+)
+def test_bad_uploads_are_refused_with_a_clear_message(client, data, status, message):
+    response = upload(client, data)
+
+    assert response.status_code == status
+    assert message in response.json()["detail"]
+
+
+def test_review_returns_pending_findings_with_source_and_disclaimer(client):
+    document_id = upload(client).json()["document_id"]
+
+    body = client.post(f"/api/documents/{document_id}/review").json()
+
+    assert body["disclaimer"] == "This role is simulated; outputs are not community-approved."
+    assert body["findings"][0]["status"] == "pending"
+    assert body["findings"][0]["criterion_source"].startswith("WCAG 2.2")
+
+
+def test_reviewing_twice_keeps_the_decision_and_adds_nothing(client):
+    document_id = upload(client).json()["document_id"]
+    finding = client.post(f"/api/documents/{document_id}/review").json()["findings"][0]
+    client.post(f"/api/findings/{finding['id']}/decision", json={"action": "reject", "reviewer": "R"})
+
+    findings = client.post(f"/api/documents/{document_id}/review").json()["findings"]
+
+    assert [f["status"] for f in findings] == ["rejected"]
+
+
+def test_blocked_findings_are_hidden_but_stay_in_the_audit_log(client, database):
+    def bad_recommend(source_text, document_id):
+        return {"criterion_id": "NOT-IN-LIBRARY", "quoted_passage": "x", "proposed_change": "y"}
+
+    main.app.dependency_overrides[main.get_review_graph] = lambda: build_saved_graph(
+        database, recommend=bad_recommend
+    )
+    document_id = upload(client).json()["document_id"]
+
+    body = client.post(f"/api/documents/{document_id}/review").json()
+
+    assert body["findings"] == []
+    assert client.get(f"/api/documents/{document_id}/findings").json()["findings"] == []
+    assert client.get("/api/audit").json()["entries"][0]["status"] == "blocked"
+
+
+def test_approve_and_reject_and_edit_through_the_api(client):
+    for decision, status in [
+        ({"action": "approve", "reviewer": "R"}, "approved"),
+        ({"action": "reject", "reviewer": "R"}, "rejected"),
+        ({"action": "edit", "reviewer": "R", "proposed_change": "New words."}, "edited"),
+    ]:
+        finding = reviewed_finding(client)
+        response = client.post(f"/api/findings/{finding['id']}/decision", json=decision)
+
+        assert response.status_code == 200
+        assert response.json()["status"] == status
+        assert response.json()["reviewer"] == "R"
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        {"action": "publish", "reviewer": "R"},
+        {"action": "approve"},
+    ],
+)
+def test_malformed_decision_is_refused(client, decision):
+    finding = reviewed_finding(client)
+
+    assert client.post(f"/api/findings/{finding['id']}/decision", json=decision).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        {"action": "approve", "reviewer": ""},
+        {"action": "edit", "reviewer": "R"},
+    ],
+)
+def test_incomplete_decision_is_refused_and_can_be_corrected(client, decision):
+    finding = reviewed_finding(client)
+    url = f"/api/findings/{finding['id']}/decision"
+
+    assert client.post(url, json=decision).status_code == 422
+    assert client.post(url, json={"action": "approve", "reviewer": "R"}).status_code == 200
+
+
+def test_second_decision_is_refused(client):
+    finding = reviewed_finding(client)
+    url = f"/api/findings/{finding['id']}/decision"
+    client.post(url, json={"action": "approve", "reviewer": "R"})
+
+    response = client.post(url, json={"action": "reject", "reviewer": "Other"})
+
+    assert response.status_code == 409
+
+
+def test_unknown_ids_return_404(client):
+    assert client.post("/api/documents/nope/review").status_code == 404
+    assert (
+        client.post("/api/findings/nope/decision", json={"action": "approve", "reviewer": "R"}).status_code
+        == 404
+    )
