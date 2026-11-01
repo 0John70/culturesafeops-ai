@@ -5,6 +5,7 @@ Chroma holds the criteria library.
 """
 
 import os
+from functools import lru_cache
 
 import chromadb
 from pymongo import MongoClient
@@ -21,10 +22,20 @@ def get_database(name: str = DATABASE_NAME) -> Database:
     return client[name]
 
 
+@lru_cache
+def get_shared_database() -> Database:
+    """One connection for the whole backend, instead of a new one per request."""
+    database = get_database()
+    set_up_database(database)
+    return database
+
+
 def set_up_database(database: Database) -> None:
     """Safe to run repeatedly. MongoDB creates a collection on its first write."""
     database["findings"].create_index("document_id")
     database["findings"].create_index("status")
+    database["audit_log"].create_index("finding_id")
+    database["audit_log"].create_index("timestamp")
 
 
 def get_chroma_client():

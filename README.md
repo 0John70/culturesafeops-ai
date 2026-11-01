@@ -45,6 +45,8 @@ npm run dev
 
 Open http://localhost:3000. The page should say "Backend status: connected". To use a different backend address, copy `frontend/.env.example` to `frontend/.env.local` and edit it.
 
+The audit trail is at http://localhost:8000/api/audit. It lists every status each finding reached, including blocked findings.
+
 ## Run the tests
 
 ```sh
