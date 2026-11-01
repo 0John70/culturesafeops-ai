@@ -1,0 +1,12 @@
+# Secrets: never commit these. .env.example files hold fake values and stay tracked.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# macOS
+.DS_Store
