@@ -9,6 +9,7 @@ from langgraph.types import Command
 from pymongo.database import Database
 
 from app.agents.graph import FindingState, build_graph
+from app.data.audit import add_audit_entry
 from app.data.findings import Finding, save_finding
 
 
@@ -37,9 +38,15 @@ def _to_finding(state: FindingState) -> Finding:
 
 
 def build_saved_graph(database: Database, **agents):
+    def store_finding(state: FindingState) -> None:
+        finding = _to_finding(state)
+        # Audit first: if the second write fails, the step re-runs and nothing is lost.
+        add_audit_entry(database, finding)
+        save_finding(database, finding)
+
     return build_graph(
         MongoDBSaver(database.client, db_name=database.name),
-        store_finding=lambda state: save_finding(database, _to_finding(state)),
+        store_finding=store_finding,
         **agents,
     )
 
