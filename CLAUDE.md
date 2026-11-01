@@ -41,7 +41,17 @@ A finding record holds: id, document id, criterion id, quoted source passage, pr
 
 ## Commands
 
-Add install, run and test commands here once the project skeleton exists. Do not guess them.
+Backend, from `backend/`:
+
+- Install: `python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
+- Run: `uvicorn app.main:app --reload` (http://localhost:8000)
+- Test: `pytest`
+
+Frontend, from `frontend/`:
+
+- Install: `npm install`
+- Run: `npm run dev` (http://localhost:3000)
+- Check: `npm run lint` and `npm run build`
 
 ## Key dates (2026)
 
