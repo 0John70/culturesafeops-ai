@@ -1,0 +1,139 @@
+import subprocess
+import sys
+
+import pytest
+
+from app.agents.review_flow import (
+    ReviewFlowError,
+    build_saved_graph,
+    start_finding,
+    submit_decision,
+)
+from app.data.findings import get_finding
+
+# Synthetic text written for this test.
+SOURCE = "Take the analgesic as directed. Call the clinic if you feel unwell."
+APPROVE = {"action": "approve", "reviewer": "Test Reviewer"}
+
+
+def bad_recommend(source_text, document_id):
+    return {
+        "criterion_id": "NOT-IN-LIBRARY",
+        "quoted_passage": "Take the analgesic as directed",
+        "proposed_change": "Suggestion: anything.",
+    }
+
+
+def test_valid_finding_is_saved_as_pending(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+
+    saved = get_finding(database, "f1")
+    assert saved.status == "pending"
+    assert saved.document_id == "doc-1"
+    assert saved.criterion_id == "WCAG-3.1.3"
+    assert saved.reviewer is None
+
+
+def test_decision_updates_the_saved_finding(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+    submit_decision(graph, "f1", APPROVE)
+
+    saved = get_finding(database, "f1")
+    assert saved.status == "approved"
+    assert saved.reviewer == "Test Reviewer"
+
+
+def test_edit_saves_the_new_wording(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+    submit_decision(
+        graph,
+        "f1",
+        {"action": "edit", "reviewer": "Test Reviewer", "proposed_change": "Say 'pain medicine'."},
+    )
+
+    saved = get_finding(database, "f1")
+    assert saved.status == "edited"
+    assert saved.proposed_change == "Say 'pain medicine'."
+
+
+def test_blocked_finding_is_saved_with_its_reason(database):
+    graph = build_saved_graph(database, recommend=bad_recommend)
+    result = start_finding(graph, "f1", "doc-1", SOURCE)
+
+    assert "__interrupt__" not in result
+    saved = get_finding(database, "f1")
+    assert saved.status == "blocked"
+    assert saved.block_reason == "criterion_not_in_library"
+
+
+def test_blocked_finding_with_missing_fields_is_still_saved(database):
+    graph = build_saved_graph(
+        database, recommend=lambda source_text, document_id: {"criterion_id": 3}
+    )
+    start_finding(graph, "f1", "doc-1", SOURCE)
+
+    saved = get_finding(database, "f1")
+    assert saved.status == "blocked"
+    assert saved.criterion_id is None
+
+
+def test_invalid_decision_leaves_the_finding_pending(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+
+    result = submit_decision(graph, "f1", {"action": "publish", "reviewer": "Test Reviewer"})
+
+    assert result["__interrupt__"][0].value["error"]
+    assert get_finding(database, "f1").status == "pending"
+    submit_decision(graph, "f1", APPROVE)
+    assert get_finding(database, "f1").status == "approved"
+
+
+def test_second_decision_cannot_overwrite_the_first(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+    submit_decision(graph, "f1", APPROVE)
+
+    with pytest.raises(ReviewFlowError):
+        submit_decision(graph, "f1", {"action": "reject", "reviewer": "Someone Else"})
+    assert get_finding(database, "f1").status == "approved"
+
+
+def test_starting_the_same_finding_twice_is_refused(database):
+    graph = build_saved_graph(database)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+    submit_decision(graph, "f1", APPROVE)
+
+    with pytest.raises(ReviewFlowError):
+        start_finding(graph, "f1", "doc-1", SOURCE)
+    assert get_finding(database, "f1").status == "approved"
+
+
+def test_decision_on_a_blocked_or_unknown_finding_is_refused(database):
+    graph = build_saved_graph(database, recommend=bad_recommend)
+    start_finding(graph, "f1", "doc-1", SOURCE)
+
+    with pytest.raises(ReviewFlowError):
+        submit_decision(graph, "f1", APPROVE)
+    with pytest.raises(ReviewFlowError):
+        submit_decision(graph, "no-such-finding", APPROVE)
+    assert get_finding(database, "f1").status == "blocked"
+
+
+def test_paused_review_survives_a_backend_restart(database):
+    # A separate Python process pauses the review and exits, like a backend shutting down.
+    script = f"""
+from app.agents.review_flow import build_saved_graph, start_finding
+from app.data.stores import get_database
+graph = build_saved_graph(get_database({database.name!r}))
+start_finding(graph, "f1", "doc-1", {SOURCE!r})
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
+    assert get_finding(database, "f1").status == "pending"
+
+    submit_decision(build_saved_graph(database), "f1", APPROVE)
+
+    assert get_finding(database, "f1").status == "approved"

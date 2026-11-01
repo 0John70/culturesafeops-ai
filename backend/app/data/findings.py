@@ -12,12 +12,14 @@ def _now() -> datetime:
 class Finding(BaseModel):
     id: str
     document_id: str
-    criterion_id: str
-    quoted_passage: str
-    proposed_change: str
-    critic_verdict: str
+    # Empty only on a blocked finding, where an agent's reply may have left them out.
+    criterion_id: str | None = None
+    quoted_passage: str | None = None
+    proposed_change: str | None = None
+    critic_verdict: str | None = None
     status: Literal["blocked", "pending", "approved", "edited", "rejected"]
     reviewer: str | None = None  # empty until a reviewer decides
+    block_reason: str | None = None  # why the citation check failed
     timestamp: AwareDatetime = Field(default_factory=_now)
 
 
