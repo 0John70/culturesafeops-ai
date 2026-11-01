@@ -1,16 +1,39 @@
-from typing import Annotated
+import os
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
-from app.data.audit import list_audit_entries
+from app.agents.review_flow import (
+    FindingNotFound,
+    ReviewFlowError,
+    build_saved_graph,
+    review_document,
+    submit_decision,
+)
+from app.data.audit import SOURCES, list_audit_entries
+from app.data.documents import PdfRejected, get_document, save_document
+from app.data.findings import Finding, get_finding, list_reviewable_findings
 from app.data.stores import get_shared_database
 
 DISCLAIMER = "This role is simulated; outputs are not community-approved."
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+DatabaseDep = Annotated[Database, Depends(get_shared_database)]
 
 app = FastAPI(title="CultureSafeOps AI backend")
+
+# The browser blocks calls from the frontend to this different address without this.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.exception_handler(PyMongoError)
@@ -22,13 +45,86 @@ def database_unavailable(request: Request, error: PyMongoError) -> JSONResponse:
     )
 
 
+def get_review_graph(database: DatabaseDep):
+    return build_saved_graph(database)
+
+
+GraphDep = Annotated[object, Depends(get_review_graph)]
+
+
+class Decision(BaseModel):
+    action: Literal["approve", "edit", "reject"]
+    reviewer: str
+    proposed_change: str | None = None
+
+
+def _finding_response(finding: Finding) -> dict:
+    return {
+        **finding.model_dump(exclude={"block_reason"}),
+        "criterion_source": SOURCES.get(finding.criterion_id),
+    }
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Test endpoint the frontend calls to confirm the two apps can talk."""
     return {"status": "ok"}
 
 
+@app.post("/api/documents", status_code=201)
+def upload_document(file: UploadFile, database: DatabaseDep) -> dict:
+    pdf_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(pdf_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="This file is larger than the 10 MB limit.")
+    try:
+        document = save_document(database, file.filename, pdf_bytes)
+    except PdfRejected as rejected:
+        raise HTTPException(status_code=422, detail=str(rejected))
+    return {
+        "document_id": document["_id"],
+        "filename": document["filename"],
+        "page_count": document["page_count"],
+        "pages_without_text": document["pages_without_text"],
+        "chunk_count": len(document["chunks"]),
+    }
+
+
+@app.post("/api/documents/{document_id}/review")
+def review(document_id: str, database: DatabaseDep, graph: GraphDep) -> dict:
+    """Runs the agents on every chunk, then returns the findings waiting for a reviewer."""
+    document = get_document(database, document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    review_document(graph, document)
+    return document_findings(document_id, database)
+
+
+@app.get("/api/documents/{document_id}/findings")
+def document_findings(document_id: str, database: DatabaseDep) -> dict:
+    findings = list_reviewable_findings(database, document_id)
+    return {
+        "disclaimer": DISCLAIMER,
+        "findings": [_finding_response(finding) for finding in findings],
+    }
+
+
+@app.post("/api/findings/{finding_id}/decision")
+def decide(
+    finding_id: str, decision: Decision, database: DatabaseDep, graph: GraphDep
+) -> dict:
+    try:
+        result = submit_decision(graph, finding_id, decision.model_dump(exclude_none=True))
+    except FindingNotFound:
+        raise HTTPException(status_code=404, detail="Finding not found")
+    except ReviewFlowError:
+        raise HTTPException(status_code=409, detail="This finding is not waiting for a decision")
+    # An invalid decision pauses the review again, with the error in the interrupt.
+    if "__interrupt__" in result:
+        raise HTTPException(status_code=422, detail=result["__interrupt__"][0].value["error"])
+    return _finding_response(get_finding(database, finding_id))
+
+
 @app.get("/api/audit")
-def audit_log(database: Annotated[Database, Depends(get_shared_database)]) -> dict:
+def audit_log(database: DatabaseDep) -> dict:
     """The audit trail. Blocked entries are a record, so a UI must not show them as advice."""
     return {"disclaimer": DISCLAIMER, "entries": list_audit_entries(database)}
