@@ -1,0 +1,35 @@
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import AwareDatetime, BaseModel, Field
+from pymongo.database import Database
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Finding(BaseModel):
+    id: str
+    document_id: str
+    criterion_id: str
+    quoted_passage: str
+    proposed_change: str
+    critic_verdict: str
+    status: Literal["blocked", "pending", "approved", "edited", "rejected"]
+    reviewer: str | None = None  # empty until a reviewer decides
+    timestamp: AwareDatetime = Field(default_factory=_now)
+
+
+def save_finding(database: Database, finding: Finding) -> None:
+    """Creates the finding, or overwrites it if the id already exists."""
+    # MongoDB's own id field is _id, so the finding's id is stored there.
+    record = finding.model_dump(exclude={"id"})
+    database["findings"].replace_one({"_id": finding.id}, record, upsert=True)
+
+
+def get_finding(database: Database, finding_id: str) -> Finding | None:
+    record = database["findings"].find_one({"_id": finding_id})
+    if record is None:
+        return None
+    return Finding(id=record.pop("_id"), **record)

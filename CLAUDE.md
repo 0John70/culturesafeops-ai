@@ -41,11 +41,16 @@ A finding record holds: id, document id, criterion id, quoted source passage, pr
 
 ## Commands
 
+MongoDB and Chroma, from the repo root (needs Docker running):
+
+- Start: `docker compose up -d`
+- Stop, keeping data: `docker compose stop`
+
 Backend, from `backend/`:
 
 - Install: `python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
 - Run: `uvicorn app.main:app --reload` (http://localhost:8000)
-- Test: `pytest`
+- Test: `pytest` (tests that need MongoDB or Chroma are skipped if they are not running)
 
 Frontend, from `frontend/`:
 
