@@ -1,0 +1,20 @@
+# Local development only. MongoDB has no password here, so both services
+# listen on this machine only (127.0.0.1), not on the network.
+services:
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma-data:/data
+
+volumes:
+  mongodb-data:
+  chroma-data:

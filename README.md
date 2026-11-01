@@ -8,10 +8,19 @@ ATW306 Topic H: CultureSafeOps AI. Evidence-backed accessibility and cultural-sa
 
 - Node (current LTS release)
 - Python 3.11 or newer
+- Docker Desktop, running (for MongoDB and Chroma)
 
 ## Run it locally
 
-Use two terminals, both starting from the repo root.
+Start MongoDB and Chroma from the repo root:
+
+```sh
+docker compose up -d
+```
+
+Stop them with `docker compose stop`. Your data is kept. `docker compose down -v` also deletes the data.
+
+Then use two terminals, both starting from the repo root.
 
 **Backend** (http://localhost:8000):
 
@@ -41,4 +50,4 @@ source .venv/bin/activate
 pytest
 ```
 
-Check the frontend with `npm run lint` and `npm run build` from `frontend/`.
+Tests that need MongoDB or Chroma are skipped, with a message, if `docker compose up -d` has not been run. Check the frontend with `npm run lint` and `npm run build` from `frontend/`.
