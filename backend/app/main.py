@@ -65,6 +65,16 @@ def _finding_response(finding: Finding) -> dict:
     }
 
 
+def _document_response(document: dict) -> dict:
+    return {
+        "document_id": document["_id"],
+        "filename": document["filename"],
+        "page_count": document["page_count"],
+        "pages_without_text": document["pages_without_text"],
+        "chunk_count": len(document["chunks"]),
+    }
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Test endpoint the frontend calls to confirm the two apps can talk."""
@@ -80,13 +90,15 @@ def upload_document(file: UploadFile, database: DatabaseDep) -> dict:
         document = save_document(database, file.filename, pdf_bytes)
     except PdfRejected as rejected:
         raise HTTPException(status_code=422, detail=str(rejected))
-    return {
-        "document_id": document["_id"],
-        "filename": document["filename"],
-        "page_count": document["page_count"],
-        "pages_without_text": document["pages_without_text"],
-        "chunk_count": len(document["chunks"]),
-    }
+    return _document_response(document)
+
+
+@app.get("/api/documents/{document_id}")
+def document_details(document_id: str, database: DatabaseDep) -> dict:
+    document = get_document(database, document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return _document_response(document)
 
 
 @app.post("/api/documents/{document_id}/review")

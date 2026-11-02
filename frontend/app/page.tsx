@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import UploadForm from "@/app/components/UploadForm";
+
 const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8000";
 
 // Next.js streams this in after the page loads, so it checks on every request.
@@ -17,9 +19,15 @@ async function BackendStatus() {
 
 export default function Home() {
   return (
-    <main>
+    <main id="main">
       <h1>CultureSafeOps AI</h1>
       <p>
+        Screen a patient-facing form or policy document against placeholder
+        accessibility and plain-language criteria. A person decides every
+        suggestion.
+      </p>
+      <UploadForm />
+      <p className="hint">
         Backend status:{" "}
         <Suspense fallback={<strong>checking…</strong>}>
           <BackendStatus />
