@@ -70,3 +70,28 @@ export function submitDecision(findingId: string, decision: Decision): Promise<F
     body: JSON.stringify(decision),
   });
 }
+
+export type ReviewProgress = { chunk_count: number; chunks_checked: number };
+
+export function getProgress(documentId: string): Promise<ReviewProgress> {
+  return request(`/api/documents/${documentId}/progress`);
+}
+
+export type AuditEntry = {
+  finding_id: string;
+  document_id: string;
+  criterion_id: string | null;
+  criterion_source: string | null;
+  quoted_passage: string | null;
+  proposed_change: string | null;
+  critic_verdict: string | null;
+  status: "blocked" | "pending" | "approved" | "edited" | "rejected";
+  reviewer: string | null;
+  block_reason: string | null;
+  timestamp: string;
+};
+
+export function getAudit(documentId?: string): Promise<{ entries: AuditEntry[] }> {
+  const query = documentId ? `?document_id=${encodeURIComponent(documentId)}` : "";
+  return request(`/api/audit${query}`);
+}

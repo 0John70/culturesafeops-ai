@@ -26,9 +26,10 @@ def add_audit_entry(database: Database, finding: Finding) -> None:
         pass
 
 
-def list_audit_entries(database: Database) -> list[dict]:
+def list_audit_entries(database: Database, document_id: str | None = None) -> list[dict]:
     """Oldest first, with the published source of each cited criterion."""
-    entries = database["audit_log"].find({}, {"_id": 0}).sort([("timestamp", 1), ("_id", 1)])
+    query = {"document_id": document_id} if document_id else {}
+    entries = database["audit_log"].find(query, {"_id": 0}).sort([("timestamp", 1), ("_id", 1)])
     return [
         {**entry, "criterion_source": SOURCES.get(entry.get("criterion_id"))}
         for entry in entries

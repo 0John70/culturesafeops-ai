@@ -50,6 +50,9 @@ export default function FindingsView() {
         </p>
       )}
       <p>
+        <Link href={`/audit?document=${id}`}>Audit log for this document</Link>
+      </p>
+      <p>
         These are suggestions, not advice. A person decides every one, and the
         document itself is never changed.
       </p>

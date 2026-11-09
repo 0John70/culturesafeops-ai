@@ -186,3 +186,27 @@ def test_review_shows_every_problem_found_in_a_chunk(client):
     findings = client.post(f"/api/documents/{document_id}/review").json()["findings"]
 
     assert sorted(f["criterion_id"] for f in findings) == ["STYLE-01", "WCAG-3.1.3"]
+
+
+def test_progress_counts_chunks_checked(client):
+    document_id = upload(client).json()["document_id"]
+
+    before = client.get(f"/api/documents/{document_id}/progress").json()
+    client.post(f"/api/documents/{document_id}/review")
+    after = client.get(f"/api/documents/{document_id}/progress").json()
+
+    assert before == {"chunk_count": 1, "chunks_checked": 0}
+    assert after == {"chunk_count": 1, "chunks_checked": 1}
+    assert client.get("/api/documents/nope/progress").status_code == 404
+
+
+def test_audit_log_can_be_limited_to_one_document(client):
+    first = upload(client).json()["document_id"]
+    second = upload(client).json()["document_id"]
+    client.post(f"/api/documents/{first}/review")
+    client.post(f"/api/documents/{second}/review")
+
+    entries = client.get("/api/audit", params={"document_id": first}).json()["entries"]
+
+    assert entries and {entry["document_id"] for entry in entries} == {first}
+    assert len(client.get("/api/audit").json()["entries"]) == 2 * len(entries)

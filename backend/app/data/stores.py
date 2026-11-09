@@ -36,6 +36,8 @@ def set_up_database(database: Database) -> None:
     database["findings"].create_index("status")
     database["audit_log"].create_index("finding_id")
     database["audit_log"].create_index("timestamp")
+    database["audit_log"].create_index("document_id")
+    database["chunk_reviews"].create_index("document_id")
 
 
 def get_chroma_client():

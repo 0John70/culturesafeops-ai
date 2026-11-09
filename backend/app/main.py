@@ -13,6 +13,7 @@ from app.agents.review_flow import (
     FindingNotFound,
     ReviewFlowError,
     build_saved_graph,
+    chunks_checked,
     get_agents,
     review_document,
     submit_decision,
@@ -122,6 +123,18 @@ def review(document_id: str, database: DatabaseDep, graph: GraphDep, agents: Age
     return document_findings(document_id, database)
 
 
+@app.get("/api/documents/{document_id}/progress")
+def review_progress(document_id: str, database: DatabaseDep) -> dict:
+    """Polled by the frontend while a review runs, to show how far it has got."""
+    document = get_document(database, document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return {
+        "chunk_count": len(document["chunks"]),
+        "chunks_checked": chunks_checked(database, document_id),
+    }
+
+
 @app.get("/api/documents/{document_id}/findings")
 def document_findings(document_id: str, database: DatabaseDep) -> dict:
     findings = list_reviewable_findings(database, document_id)
@@ -148,6 +161,7 @@ def decide(
 
 
 @app.get("/api/audit")
-def audit_log(database: DatabaseDep) -> dict:
-    """The audit trail. Blocked entries are a record, so a UI must not show them as advice."""
-    return {"disclaimer": DISCLAIMER, "entries": list_audit_entries(database)}
+def audit_log(database: DatabaseDep, document_id: str | None = None) -> dict:
+    """The audit trail, for all documents or one. Blocked entries are a record, so a UI
+    must not show them as advice."""
+    return {"disclaimer": DISCLAIMER, "entries": list_audit_entries(database, document_id)}

@@ -34,6 +34,60 @@ nav {
   padding-bottom: 0;
 }
 
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress progress {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: 1rem;
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
+}
+
+/* Wide tables scroll inside this box, so the page itself never scrolls sideways. */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+caption {
+  padding: 0.5rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+td {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.blocked-row {
+  background: var(--warning-background);
+}
+
 a {
   color: var(--accent);
 }
