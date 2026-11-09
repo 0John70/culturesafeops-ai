@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,10 +13,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
-        {/* Required on every page, so it lives in the layout. */}
-        <p className="disclaimer">
-          This role is simulated; outputs are not community-approved.
-        </p>
+        <a href="#main" className="skip-link">
+          Skip to main content
+        </a>
+        <header>
+          {/* Required on every page, so it lives in the layout. */}
+          <p className="disclaimer">
+            This role is simulated; outputs are not community-approved.
+          </p>
+          <nav aria-label="Main">
+            <Link href="/">Upload a document</Link>
+          </nav>
+        </header>
         {children}
       </body>
     </html>

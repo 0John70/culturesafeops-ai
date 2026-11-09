@@ -52,6 +52,15 @@ def test_bad_uploads_are_refused_with_a_clear_message(client, data, status, mess
     assert message in response.json()["detail"]
 
 
+def test_document_details_report_pages_without_text(client):
+    document_id = upload(client, make_pdf(TEXT, "")).json()["document_id"]
+
+    body = client.get(f"/api/documents/{document_id}").json()
+
+    assert body["filename"] == "sheet.pdf"
+    assert body["pages_without_text"] == [2]
+
+
 def test_review_returns_pending_findings_with_source_and_disclaimer(client):
     document_id = upload(client).json()["document_id"]
 
@@ -141,6 +150,7 @@ def test_second_decision_is_refused(client):
 
 
 def test_unknown_ids_return_404(client):
+    assert client.get("/api/documents/nope").status_code == 404
     assert client.post("/api/documents/nope/review").status_code == 404
     assert (
         client.post("/api/findings/nope/decision", json={"action": "approve", "reviewer": "R"}).status_code
