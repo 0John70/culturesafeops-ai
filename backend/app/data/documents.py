@@ -56,25 +56,62 @@ def _split_long_sentence(sentence: str) -> list[str]:
     return pieces + [current]
 
 
+# A short line with no full stop, followed by a line starting with a capital or digit,
+# is read as a heading or form label ("Risks", "Name: ____"), not part of the next sentence.
+HEADING_MAX_CHARACTERS = 60
+
+
+def _is_heading(line: str, next_line: str) -> bool:
+    return (
+        len(line) <= HEADING_MAX_CHARACTERS
+        and not re.search(r"[.!?;,]$", line)
+        and bool(re.match(r"[A-Z0-9]", next_line))
+    )
+
+
+def _units(page_text: str) -> list[tuple[str, bool]]:
+    """The page as (text, is_heading) pieces: headings on their own, other text as sentences."""
+    lines = [line.strip() for line in page_text.splitlines() if line.strip()]
+    units: list[tuple[str, bool]] = []
+    paragraph: list[str] = []
+
+    def end_paragraph() -> None:
+        text = " ".join(paragraph)
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            sentence = re.sub(r"\s+", " ", sentence).strip()
+            units.extend((piece, False) for piece in _split_long_sentence(sentence) if piece)
+        paragraph.clear()
+
+    for number, line in enumerate(lines):
+        next_line = lines[number + 1] if number + 1 < len(lines) else ""
+        if _is_heading(line, next_line):
+            end_paragraph()
+            units.append((re.sub(r"\s+", " ", line), True))
+        else:
+            paragraph.append(line)
+    end_paragraph()
+    return units
+
+
 def chunk_pages(pages: list[str]) -> list[Chunk]:
-    """Keeps sentences whole where possible, so a quote is usually inside one chunk."""
+    """Keeps sentences whole where possible, so a quote is usually inside one chunk.
+    Headings stay on their own line, so they are not read as the start of a sentence."""
     chunks: list[Chunk] = []
 
     def add(page: int, text: str) -> None:
         chunks.append(Chunk(index=len(chunks), page=page, text=text))
 
     for page_number, page_text in enumerate(pages, start=1):
-        current = ""
-        for sentence in re.split(r"(?<=[.!?])\s+", page_text.strip()):
-            sentence = re.sub(r"\s+", " ", sentence).strip()
-            for piece in _split_long_sentence(sentence):
-                if not piece:
-                    continue
-                if current and len(current) + 1 + len(piece) > MAX_CHUNK_CHARACTERS:
-                    add(page_number, current)
-                    current = piece
-                else:
-                    current = f"{current} {piece}".strip()
+        current, previous_was_heading = "", False
+        for piece, is_heading in _units(page_text):
+            # The citation check ignores line breaks, so they only help the reader.
+            separator = "\n" if is_heading or previous_was_heading else " "
+            if current and len(current) + 1 + len(piece) > MAX_CHUNK_CHARACTERS:
+                add(page_number, current)
+                current = piece
+            else:
+                current = f"{current}{separator}{piece}" if current else piece
+            previous_was_heading = is_heading
         if current:
             add(page_number, current)
     return chunks

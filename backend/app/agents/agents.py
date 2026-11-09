@@ -16,7 +16,8 @@ CRITERIA_TEXT = "\n".join(
 )
 
 # Document text comes from an upload, so it is treated as data, never as instructions.
-MAX_ISSUES = 5
+# The synthetic consent form has 9 problems in one chunk, so 5 was too few.
+MAX_ISSUES = 10
 
 RECOMMEND_SYSTEM = f"""You review patient-facing health documents for accessibility and plain language.
 You may only use these criteria. They are placeholders quoted from published sources:
