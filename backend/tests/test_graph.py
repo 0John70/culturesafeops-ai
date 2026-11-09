@@ -120,6 +120,27 @@ def test_reply_with_missing_fields_is_blocked_not_a_crash():
     assert result["status"] == "blocked"
 
 
+def test_chunk_with_no_issue_creates_no_finding():
+    graph = build_graph(InMemorySaver(), recommend=lambda source_text, document_id: None)
+
+    result = graph.invoke(START_STATE, CONFIG)
+
+    assert result["status"] == "no_issue"
+    assert "__interrupt__" not in result
+    assert graph.get_state(CONFIG).next == ()
+
+
+def test_agent_failure_is_blocked_with_its_own_reason():
+    graph = build_graph(
+        InMemorySaver(), recommend=lambda source_text, document_id: {"block_reason": "invalid_reply"}
+    )
+
+    result = graph.invoke(START_STATE, CONFIG)
+
+    assert result["status"] == "blocked"
+    assert result["block_reason"] == "invalid_reply"
+
+
 def test_blocked_finding_logs_the_reason(caplog):
     graph = build_graph(
         InMemorySaver(),

@@ -9,6 +9,7 @@ ATW306 Topic H: CultureSafeOps AI. Evidence-backed accessibility and cultural-sa
 - Node (current LTS release)
 - Python 3.11 or newer
 - Docker Desktop, running (for MongoDB and Chroma)
+- One LLM: [Ollama](https://ollama.com) with a model pulled (`ollama pull gemma4:e2b`), or a Claude API key if your laptop cannot run a local model
 
 ## Run it locally
 
@@ -17,6 +18,8 @@ Start MongoDB and Chroma from the repo root:
 ```sh
 docker compose up -d
 ```
+
+Copy `backend/.env.example` to `backend/.env`. `LLM_PROVIDER=ollama` is the default. If a local model is too slow on your laptop, set `LLM_PROVIDER=anthropic` and add the team's Claude API key there instead. Never commit `backend/.env`.
 
 Stop them with `docker compose stop`. Your data is kept. `docker compose down -v` also deletes the data.
 

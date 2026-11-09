@@ -1,3 +1,8 @@
+import os
+
+# Tests never call a real LLM, whatever backend/.env says.
+os.environ["LLM_PROVIDER"] = "fake"
+
 import pytest
 from pymongo.errors import PyMongoError
 

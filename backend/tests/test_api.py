@@ -156,3 +156,20 @@ def test_unknown_ids_return_404(client):
         client.post("/api/findings/nope/decision", json={"action": "approve", "reviewer": "R"}).status_code
         == 404
     )
+
+
+def test_review_gives_a_clear_503_when_the_llm_is_unavailable(client, database):
+    from app.agents.llm import LLMUnavailable
+
+    def recommend(source_text, document_id):
+        raise LLMUnavailable("Ollama is not running.")
+
+    main.app.dependency_overrides[main.get_review_graph] = lambda: build_saved_graph(
+        database, recommend=recommend
+    )
+    document_id = upload(client).json()["document_id"]
+
+    response = client.post(f"/api/documents/{document_id}/review")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Ollama is not running."

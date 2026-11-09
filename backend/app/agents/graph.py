@@ -12,8 +12,10 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agents.agents import make_agents
 from app.agents.citation import CitationResult, check_citation
-from app.agents.stubs import CRITERIA, stub_critic, stub_recommend
+from app.agents.llm import FakeProvider
+from app.data.criteria import criterion_ids
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +28,8 @@ class FindingState(TypedDict, total=False):
     quoted_passage: str
     proposed_change: str
     critic_verdict: str
-    status: Literal["blocked", "pending", "approved", "edited", "rejected"]
+    # no_issue stays in LangGraph's state only. It is never saved as a finding.
+    status: Literal["no_issue", "blocked", "pending", "approved", "edited", "rejected"]
     reviewer: str
     block_reason: str
     timestamp: str
@@ -38,8 +41,11 @@ def _check_citation(state: FindingState) -> CitationResult:
         state.get("criterion_id"),
         state.get("quoted_passage"),
         state["source_text"],
-        CRITERIA,
+        KNOWN_CRITERION_IDS,
     )
+
+
+KNOWN_CRITERION_IDS = criterion_ids()
 
 
 def _now() -> str:
@@ -47,7 +53,8 @@ def _now() -> str:
 
 
 def block(state: FindingState) -> FindingState:
-    reason = _check_citation(state).reason
+    # An agent failure sets its own reason; otherwise the citation check gives it.
+    reason = state.get("block_reason") or _check_citation(state).reason
     logger.warning(
         "Blocked finding: document=%s criterion=%s reason=%s",
         state["document_id"],
@@ -97,17 +104,29 @@ def review(state: FindingState) -> FindingState:
 
 def build_graph(
     checkpointer,
-    recommend: Callable = stub_recommend,
-    critic: Callable = stub_critic,
+    recommend: Callable | None = None,
+    critic: Callable | None = None,
     store_finding: Callable[[FindingState], None] = lambda state: None,
 ):
-    """The agents are parameters so tests can force a bad citation, and real agents can be swapped in."""
+    """The agents are parameters so tests can force a bad citation, and real agents can be swapped in.
+
+    Without them, the fake LLM is used, so nothing here needs a real model.
+    """
+    fake_recommend, fake_critic = make_agents(FakeProvider())
+    recommend = recommend or fake_recommend
+    critic = critic or fake_critic
 
     def recommend_node(state: FindingState) -> FindingState:
-        return {
-            **recommend(state["source_text"], state["document_id"]),
-            "status": "pending",
-        }
+        recommendation = recommend(state["source_text"], state["document_id"])
+        if recommendation is None:
+            # Nothing to flag in this chunk, so no finding is created.
+            return {"status": "no_issue"}
+        return {**recommendation, "status": "pending"}
+
+    def route_after_recommend(state: FindingState) -> str:
+        if state["status"] == "no_issue":
+            return END
+        return "block" if state.get("block_reason") else "critic"
 
     def critic_node(state: FindingState) -> FindingState:
         return {"critic_verdict": critic(state, state["source_text"])}
@@ -129,7 +148,7 @@ def build_graph(
     graph.add_node("record_outcome", record_node)
 
     graph.add_edge(START, "recommend")
-    graph.add_edge("recommend", "critic")
+    graph.add_conditional_edges("recommend", route_after_recommend, [END, "block", "critic"])
     graph.add_conditional_edges(
         "critic", route_after_critic, ["record_pending", "block"]
     )

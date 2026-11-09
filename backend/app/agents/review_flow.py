@@ -8,7 +8,9 @@ from langgraph.checkpoint.mongodb import MongoDBSaver
 from langgraph.types import Command
 from pymongo.database import Database
 
+from app.agents.agents import make_agents
 from app.agents.graph import FindingState, build_graph
+from app.agents.llm import get_provider
 from app.data.audit import add_audit_entry
 from app.data.findings import Finding, save_finding
 
@@ -42,6 +44,11 @@ def _to_finding(state: FindingState) -> Finding:
 
 
 def build_saved_graph(database: Database, **agents):
+    """Uses the LLM named in LLM_PROVIDER unless agents are passed in."""
+    if not agents:
+        recommend, critic = make_agents(get_provider())
+        agents = {"recommend": recommend, "critic": critic}
+
     def store_finding(state: FindingState) -> None:
         finding = _to_finding(state)
         # Audit first: if the second write fails, the step re-runs and nothing is lost.
@@ -75,11 +82,15 @@ def start_finding(graph, finding_id: str, document_id: str, source_text: str) ->
 
 
 def review_document(graph, document: dict) -> None:
-    """Runs every chunk. Safe to repeat: chunks already started are skipped."""
+    """Runs every chunk. Safe to repeat: finished chunks are skipped, and a chunk
+    that stopped part-way (for example, the LLM went offline) carries on."""
     for chunk in document["chunks"]:
         finding_id = f"{document['_id']}-{chunk['index']}"
-        if not graph.get_state(_config(finding_id)).values:
+        state = graph.get_state(_config(finding_id))
+        if not state.values:
             start_finding(graph, finding_id, document["_id"], chunk["text"])
+        elif state.next and state.next != ("review",):
+            graph.invoke(None, _config(finding_id))
 
 
 def submit_decision(graph, finding_id: str, decision: dict) -> dict:

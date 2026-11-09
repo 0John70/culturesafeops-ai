@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
+from app.agents.llm import LLMUnavailable
 from app.agents.review_flow import (
     FindingNotFound,
     ReviewFlowError,
@@ -43,6 +44,12 @@ def database_unavailable(request: Request, error: PyMongoError) -> JSONResponse:
     return JSONResponse(
         status_code=503, content={"detail": "The database is not available"}
     )
+
+
+@app.exception_handler(LLMUnavailable)
+def llm_unavailable(request: Request, error: LLMUnavailable) -> JSONResponse:
+    # Chunks finished before the failure are kept. Running the review again carries on.
+    return JSONResponse(status_code=503, content={"detail": str(error)})
 
 
 def get_review_graph(database: DatabaseDep):
