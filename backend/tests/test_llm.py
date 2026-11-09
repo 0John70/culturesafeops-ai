@@ -6,7 +6,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.agents import llm
-from app.agents.agents import CriticReply, RecommendationReply, make_agents
+from app.agents.agents import MAX_ISSUES, CriticReply, Issue, RecommendationReply, make_agents
 from app.agents.llm import (
     AnthropicProvider,
     FakeProvider,
@@ -212,7 +212,7 @@ class ScriptedProvider(llm.Provider):
 
 
 def test_document_text_is_marked_as_data_and_criteria_are_listed():
-    provider = ScriptedProvider(RecommendationReply(has_issue=False))
+    provider = ScriptedProvider(RecommendationReply(issues=[]))
     recommend, _ = make_agents(provider)
 
     recommend(TEXT, "doc-1")
@@ -223,23 +223,44 @@ def test_document_text_is_marked_as_data_and_criteria_are_listed():
     assert prompt == f"<text>\n{TEXT}\n</text>"
 
 
-def test_no_issue_gives_no_recommendation():
-    recommend, _ = make_agents(ScriptedProvider(RecommendationReply(has_issue=False)))
+def test_no_issue_gives_an_empty_list():
+    recommend, _ = make_agents(ScriptedProvider(RecommendationReply(issues=[])))
 
-    assert recommend(TEXT, "doc-1") is None
+    assert recommend(TEXT, "doc-1") == []
 
 
-def test_issue_becomes_a_recommendation():
-    reply = RecommendationReply(
-        has_issue=True, criterion_id="WCAG-3.1.3", quoted_passage="analgesic", proposed_change="Say pain medicine."
-    )
+def issue(criterion_id="WCAG-3.1.3", quote="analgesic", change="Say pain medicine."):
+    return Issue(criterion_id=criterion_id, quoted_passage=quote, proposed_change=change)
+
+
+def test_every_issue_becomes_a_recommendation_in_order():
+    reply = RecommendationReply(issues=[issue(), issue("STYLE-13", "Call the clinic", "Say who to call.")])
     recommend, _ = make_agents(ScriptedProvider(reply))
 
-    assert recommend(TEXT, "doc-1") == {
-        "criterion_id": "WCAG-3.1.3",
-        "quoted_passage": "analgesic",
-        "proposed_change": "Say pain medicine.",
-    }
+    assert recommend(TEXT, "doc-1") == [
+        {"criterion_id": "WCAG-3.1.3", "quoted_passage": "analgesic", "proposed_change": "Say pain medicine."},
+        {"criterion_id": "STYLE-13", "quoted_passage": "Call the clinic", "proposed_change": "Say who to call."},
+    ]
+
+
+def test_duplicate_issues_are_removed():
+    reply = RecommendationReply(issues=[issue(), issue(change="Different wording."), issue("STYLE-01")])
+    recommend, _ = make_agents(ScriptedProvider(reply))
+
+    assert [(r["criterion_id"], r["proposed_change"]) for r in recommend(TEXT, "doc-1")] == [
+        ("WCAG-3.1.3", "Say pain medicine."),
+        ("STYLE-01", "Say pain medicine."),
+    ]
+
+
+def test_reply_format_limits_issues_and_criterion_ids():
+    schema = RecommendationReply.model_json_schema()
+
+    assert schema["properties"]["issues"]["maxItems"] == MAX_ISSUES
+    with pytest.raises(Exception):
+        RecommendationReply(issues=[issue()] * (MAX_ISSUES + 1))
+    with pytest.raises(Exception):
+        issue(criterion_id="WCAG-3.1.5 (Reading Level)")
 
 
 @pytest.mark.parametrize(
@@ -249,7 +270,7 @@ def test_issue_becomes_a_recommendation():
 def test_failed_recommendation_is_marked_for_blocking(error, reason):
     recommend, _ = make_agents(ScriptedProvider(error))
 
-    assert recommend(TEXT, "doc-1") == {"block_reason": reason}
+    assert recommend(TEXT, "doc-1") == [{"block_reason": reason}]
 
 
 def test_unavailable_llm_is_not_hidden():
@@ -276,7 +297,7 @@ def test_critic_verdict_wording(reply, expected):
 def test_fake_provider_cites_the_first_sentence():
     recommend, critic = make_agents(FakeProvider())
 
-    finding = recommend(TEXT, "doc-1")
+    [finding] = recommend(TEXT, "doc-1")
 
     assert finding["quoted_passage"] == "Take the analgesic as directed"
     assert critic(finding, TEXT).startswith("supported")

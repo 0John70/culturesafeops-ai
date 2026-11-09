@@ -43,11 +43,16 @@ def _to_finding(state: FindingState) -> Finding:
     )
 
 
+def get_agents():
+    """The agents for the LLM named in LLM_PROVIDER: (recommend, critic)."""
+    return make_agents(get_provider())
+
+
 def build_saved_graph(database: Database, **agents):
-    """Uses the LLM named in LLM_PROVIDER unless agents are passed in."""
-    if not agents:
-        recommend, critic = make_agents(get_provider())
-        agents = {"recommend": recommend, "critic": critic}
+    """recommend= (one problem or None) and critic= can be passed in for tests.
+    Without critic=, the LLM named in LLM_PROVIDER is used."""
+    if "critic" not in agents:
+        agents["critic"] = get_agents()[1]
 
     def store_finding(state: FindingState) -> None:
         finding = _to_finding(state)
@@ -66,7 +71,9 @@ def _config(finding_id: str) -> dict:
     return {"configurable": {"thread_id": finding_id}}
 
 
-def start_finding(graph, finding_id: str, document_id: str, source_text: str) -> dict:
+def start_finding(
+    graph, finding_id: str, document_id: str, source_text: str, recommendation: dict | None = None
+) -> dict:
     config = _config(finding_id)
     # Starting again would restart the run and could overwrite a reviewer's decision.
     if graph.get_state(config).values:
@@ -76,21 +83,37 @@ def start_finding(graph, finding_id: str, document_id: str, source_text: str) ->
             "finding_id": finding_id,
             "document_id": document_id,
             "source_text": source_text,
+            **({"recommendation": recommendation} if recommendation is not None else {}),
         },
         config,
     )
 
 
-def review_document(graph, document: dict) -> None:
-    """Runs every chunk. Safe to repeat: finished chunks are skipped, and a chunk
-    that stopped part-way (for example, the LLM went offline) carries on."""
+def _chunk_problems(database: Database, recommend, document: dict, chunk: dict) -> list[dict]:
+    """Asks the Recommendation agent once per chunk and saves the answer, so running the
+    review again reuses it instead of asking again and getting different findings."""
+    chunk_id = f"{document['_id']}-{chunk['index']}"
+    saved = database["chunk_reviews"].find_one({"_id": chunk_id})
+    if saved is not None:
+        return saved["problems"]
+    problems = recommend(chunk["text"], document["_id"])
+    database["chunk_reviews"].insert_one({"_id": chunk_id, "problems": problems})
+    return problems
+
+
+def review_document(graph, document: dict, database: Database, recommend) -> None:
+    """Runs every chunk, with one finding per problem found. Safe to repeat: finished
+    findings are skipped, and one that stopped part-way (for example, the LLM went
+    offline) carries on."""
     for chunk in document["chunks"]:
-        finding_id = f"{document['_id']}-{chunk['index']}"
-        state = graph.get_state(_config(finding_id))
-        if not state.values:
-            start_finding(graph, finding_id, document["_id"], chunk["text"])
-        elif state.next and state.next != ("review",):
-            graph.invoke(None, _config(finding_id))
+        problems = _chunk_problems(database, recommend, document, chunk)
+        for number, problem in enumerate(problems):
+            finding_id = f"{document['_id']}-{chunk['index']}-{number}"
+            state = graph.get_state(_config(finding_id))
+            if not state.values:
+                start_finding(graph, finding_id, document["_id"], chunk["text"], problem)
+            elif state.next and state.next != ("review",):
+                graph.invoke(None, _config(finding_id))
 
 
 def submit_decision(graph, finding_id: str, decision: dict) -> dict:

@@ -13,6 +13,7 @@ from app.agents.review_flow import (
     FindingNotFound,
     ReviewFlowError,
     build_saved_graph,
+    get_agents,
     review_document,
     submit_decision,
 )
@@ -52,8 +53,11 @@ def llm_unavailable(request: Request, error: LLMUnavailable) -> JSONResponse:
     return JSONResponse(status_code=503, content={"detail": str(error)})
 
 
-def get_review_graph(database: DatabaseDep):
-    return build_saved_graph(database)
+AgentsDep = Annotated[tuple, Depends(get_agents)]
+
+
+def get_review_graph(database: DatabaseDep, agents: AgentsDep):
+    return build_saved_graph(database, critic=agents[1])
 
 
 GraphDep = Annotated[object, Depends(get_review_graph)]
@@ -109,12 +113,12 @@ def document_details(document_id: str, database: DatabaseDep) -> dict:
 
 
 @app.post("/api/documents/{document_id}/review")
-def review(document_id: str, database: DatabaseDep, graph: GraphDep) -> dict:
+def review(document_id: str, database: DatabaseDep, graph: GraphDep, agents: AgentsDep) -> dict:
     """Runs the agents on every chunk, then returns the findings waiting for a reviewer."""
     document = get_document(database, document_id)
     if document is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    review_document(graph, document)
+    review_document(graph, document, database, recommend=agents[0])
     return document_findings(document_id, database)
 
 

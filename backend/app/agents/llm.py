@@ -174,16 +174,18 @@ class FakeProvider(Provider):
         fields = schema.model_fields
         if "verdict" in fields:
             return schema(verdict="supported", reason="Fake LLM: always supported."), None, None
-        return (
-            schema(
-                has_issue=bool(first_sentence),
-                criterion_id="WCAG-3.1.3",
-                quoted_passage=first_sentence,
-                proposed_change="Fake LLM: explain the medical term in plain language.",
-            ),
-            None,
-            None,
+        issues = (
+            [
+                {
+                    "criterion_id": "WCAG-3.1.3",
+                    "quoted_passage": first_sentence,
+                    "proposed_change": "Fake LLM: explain the medical term in plain language.",
+                }
+            ]
+            if first_sentence
+            else []
         )
+        return schema(issues=issues), None, None
 
 
 PROVIDERS = {"ollama": OllamaProvider, "anthropic": AnthropicProvider, "fake": FakeProvider}
