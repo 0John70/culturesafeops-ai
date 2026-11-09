@@ -79,6 +79,25 @@ def test_a_very_long_sentence_is_split_without_losing_words():
     assert " ".join(chunk.text for chunk in chunks).split(" ") == words
 
 
+def test_headings_and_form_labels_stay_on_their_own_line():
+    page = "Risks\nRisks include bleeding.\nName: ______\nMRN: ______\nSection 7\nWe will write to you."
+
+    assert chunk_pages([page])[0].text == (
+        "Risks\nRisks include bleeding.\nName: ______\nMRN: ______\nSection 7\nWe will write to you."
+    )
+
+
+def test_a_wrapped_sentence_is_not_mistaken_for_a_heading():
+    page = "Call the clinic\nif you feel unwell. Take one tablet\nwith food."
+
+    assert chunk_pages([page])[0].text == "Call the clinic if you feel unwell. Take one tablet with food."
+
+
+def test_a_long_line_without_a_full_stop_is_not_a_heading():
+    long_line = "This line is far too long to be a heading even though it has no full stop at the end"
+    assert chunk_pages([f"{long_line}\nNext sentence here."])[0].text == f"{long_line} Next sentence here."
+
+
 def test_line_breaks_inside_a_sentence_are_removed():
     assert chunk_pages(["Call the clinic\nif you feel unwell."])[0].text == (
         "Call the clinic if you feel unwell."

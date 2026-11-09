@@ -34,7 +34,9 @@ A seeded problem counts as found when a finding passes the citation check, quote
 from that sentence and cites one of its listed criteria. Findings that match nothing in the
 key still need a person to judge them.
 
-## First results (gemma4:e2b on an M5 Mac with 16 GB, 9 November 2026)
+## Results (gemma4:e2b on an M5 Mac with 16 GB, 9 November 2026)
+
+### Before: at most 5 findings per chunk, headings joined to the next sentence
 
 | Run | Seeded problems found | Right place, any criterion | Findings not in the key | Critic said supported | Time |
 |---|---|---|---|---|---|
@@ -49,3 +51,20 @@ What these showed:
 - Headings have no full stop, so the text extraction joins each heading to the next
   sentence. Some quotes start with a heading word, such as "Risks Risks include...".
 - The Critic agreed with almost every finding, as in earlier tests.
+
+### After: at most 10 findings per chunk, headings kept on their own line
+
+| Run | Seeded problems found | Right place, any criterion | Findings not in the key | Critic said supported | Time |
+|---|---|---|---|---|---|
+| 1 | 19 of 25 | 21 of 25 | 14 | 32 of 33 | 181 s |
+| 2 | 13 of 25 | 18 of 25 | 19 | 32 of 36 | 212 s |
+
+What changed:
+- More seeded problems found (13 to 19, up from 11 to 14), but also more findings outside
+  the key (14 to 19, up from 5 to 8), so the reviewer has more to reject.
+- No quote started with a joined heading, such as "Risks Risks include...".
+- Runs vary a lot: the service access policy went from 5 of 8 to 2 of 8 between runs.
+  Two runs are not enough to compare settings; use at least three.
+- Still missed in both runs: the abbreviated form labels (MRN, D.O.B.), and the wordy
+  sentences in the policy's referral and cancellation sections.
+- Reviews take about 50% longer, because there are more findings to check.
