@@ -59,3 +59,7 @@ pytest
 ```
 
 Tests that need MongoDB or Chroma are skipped, with a message, if `docker compose up -d` has not been run. Check the frontend with `npm run lint` and `npm run build` from `frontend/`.
+
+## Demo
+
+The run sheet for the demo videos is in [`docs/demo-script.md`](docs/demo-script.md).
