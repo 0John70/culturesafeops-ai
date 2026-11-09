@@ -1,0 +1,26 @@
+# Outpatient service access policy
+Example Health Service. Synthetic document written for testing. It is not a real policy.
+
+# Purpose
+This policy explains how people can get an appointment at our outpatient clinics.
+
+# Scope
+This policy applies to all ambulatory care services delivered within the facility, inclusive of allied health, and is to be read in conjunction with the relevant procedures and any applicable legislative instruments as amended from time to time.
+
+# Referrals
+Referrals will be triaged by the CNC in accordance with clinical urgency.
+Appointments are allocated on a rolling basis.
+
+# Cancellations
+In the event that you are unable to attend, you are required to notify the clinic in a timely manner.
+Failure to attend on two occasions may result in discharge back to your referrer.
+
+# Getting here
+Follow the green line on the floor to reach the clinic.
+Parking is available in the multi-storey car park next to the main entrance.
+
+# More information
+To learn more, click here.
+
+# Section 9
+Not applicable.

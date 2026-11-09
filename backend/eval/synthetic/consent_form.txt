@@ -1,0 +1,28 @@
+# Consent form: colonoscopy
+Example Health Service. Synthetic document written for testing. It is not about a real patient.
+
+# Patient details
+Name: ______________________
+MRN: ______________________
+D.O.B.: ____________________
+
+# The procedure
+A colonoscopy is a test that looks inside your bowel with a thin, flexible camera.
+You will receive conscious sedation and the proceduralist may undertake a polypectomy if indicated.
+Bowel preparation must be commenced the day prior to the procedure.
+
+# Risks
+Risks include perforation, haemorrhage and adverse reactions to sedation, which occur in a small proportion of cases.
+You can ask the doctor about any risk before you sign.
+
+# Your agreement
+Fields marked in red must be completed.
+Tick the box below the line to agree.
+I do not refuse consent to the procedure.
+Signature: ____________________   Date: ____________
+
+# Interpreter
+If you need an interpreter, tell the staff and we will book one for you at no cost.
+
+# Questions
+For FAQs see our website.

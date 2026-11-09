@@ -3,8 +3,8 @@
 Synthetic text written for testing. No real patient information.
 
 `sample_discharge_sheet.txt` has four seeded problems, listed in `sample_answer_key.json`.
-It is a small example of the evaluation method. The team's three synthetic test PDFs
-(Trello card "[Test] 3 synthetic test PDFs") replace it for the A2 results.
+It is a small example of the evaluation method. The three starter test documents in
+`synthetic/` (Trello card "[Test] 3 synthetic test PDFs") are the set for the A2 results.
 
 Make the PDF on a Mac with `cupsfilter sample_discharge_sheet.txt > sample_discharge_sheet.pdf`,
 then from `backend/` run, once per provider:
