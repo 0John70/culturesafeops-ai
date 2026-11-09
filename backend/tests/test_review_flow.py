@@ -140,19 +140,86 @@ start_finding(graph, "f1", "doc-1", {SOURCE!r})
     assert get_finding(database, "f1").status == "approved"
 
 
-def test_no_issue_chunk_saves_no_finding_and_is_not_rerun(database):
+def two_chunk_document():
+    return {
+        "_id": "doc-1",
+        "chunks": [
+            {"index": 0, "text": SOURCE},
+            {"index": 1, "text": "Click here for more details."},
+        ],
+    }
+
+
+def problem(criterion_id, quote):
+    return {"criterion_id": criterion_id, "quoted_passage": quote, "proposed_change": "Suggestion."}
+
+
+def test_each_problem_in_a_chunk_becomes_its_own_finding(database):
+    def recommend(source_text, document_id):
+        if source_text == SOURCE:
+            return [problem("WCAG-3.1.3", "analgesic"), problem("STYLE-01", "Call the clinic")]
+        return [problem("WCAG-2.4.4", "Click here")]
+
+    review_document(build_saved_graph(database), two_chunk_document(), database, recommend)
+
+    assert get_finding(database, "doc-1-0-0").criterion_id == "WCAG-3.1.3"
+    assert get_finding(database, "doc-1-0-1").criterion_id == "STYLE-01"
+    assert get_finding(database, "doc-1-1-0").quoted_passage == "Click here"
+    assert database["findings"].count_documents({"status": "pending"}) == 3
+
+
+def test_one_bad_problem_is_blocked_without_affecting_the_others(database):
+    def recommend(source_text, document_id):
+        return [problem("WCAG-3.1.3", "analgesic"), problem("WCAG-3.1.3", "not in the text")]
+
+    document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    review_document(build_saved_graph(database), document, database, recommend)
+
+    assert get_finding(database, "doc-1-0-0").status == "pending"
+    assert get_finding(database, "doc-1-0-1").status == "blocked"
+    assert get_finding(database, "doc-1-0-1").block_reason == "quote_not_in_source"
+
+
+def test_agent_failure_on_a_chunk_is_recorded_as_one_blocked_finding(database):
+    document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    review_document(
+        build_saved_graph(database), document, database, lambda text, doc: [{"block_reason": "invalid_reply"}]
+    )
+
+    assert get_finding(database, "doc-1-0-0").block_reason == "invalid_reply"
+
+
+def test_reviewing_again_reuses_the_saved_problems_and_keeps_decisions(database):
+    calls = []
+
+    def recommend(source_text, document_id):
+        calls.append(source_text)
+        # A real LLM may answer differently each time; the saved answer must win.
+        return [problem("WCAG-3.1.3", "analgesic")] if len(calls) <= 2 else [problem("STYLE-01", "Call the clinic")]
+
+    graph = build_saved_graph(database)
+    review_document(graph, two_chunk_document(), database, recommend)
+    submit_decision(graph, "doc-1-0-0", APPROVE)
+    review_document(graph, two_chunk_document(), database, recommend)
+
+    assert len(calls) == 2
+    assert get_finding(database, "doc-1-0-0").status == "approved"
+    assert database["findings"].count_documents({}) == 2
+
+
+def test_no_issue_chunk_saves_no_finding_and_is_not_asked_again(database):
     calls = []
 
     def recommend(source_text, document_id):
         calls.append(1)
-        return None
+        return []
 
-    graph = build_saved_graph(database, recommend=recommend)
+    graph = build_saved_graph(database)
     document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
-    review_document(graph, document)
-    review_document(graph, document)
+    review_document(graph, document, database, recommend)
+    review_document(graph, document, database, recommend)
 
-    assert get_finding(database, "doc-1-0") is None
+    assert database["findings"].count_documents({}) == 0
     assert len(calls) == 1
 
 
@@ -168,13 +235,34 @@ def test_review_carries_on_after_the_llm_was_unavailable(database):
 
     graph = build_saved_graph(database, critic=critic)
     document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    recommend = lambda text, doc: [problem("WCAG-3.1.3", "analgesic")]
     with pytest.raises(LLMUnavailable):
-        review_document(graph, document)
-    assert get_finding(database, "doc-1-0") is None
+        review_document(graph, document, database, recommend)
+    assert get_finding(database, "doc-1-0-0") is None
 
     state["down"] = False
-    review_document(graph, document)
+    review_document(graph, document, database, recommend)
 
-    saved = get_finding(database, "doc-1-0")
+    saved = get_finding(database, "doc-1-0-0")
     assert saved.status == "pending"
     assert saved.critic_verdict == "supported: ok"
+
+
+def test_recommendation_unavailable_saves_nothing_and_asks_again_next_time(database):
+    from app.agents.llm import LLMUnavailable
+
+    state = {"down": True}
+
+    def recommend(source_text, document_id):
+        if state["down"]:
+            raise LLMUnavailable("down")
+        return [problem("WCAG-3.1.3", "analgesic")]
+
+    document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    with pytest.raises(LLMUnavailable):
+        review_document(build_saved_graph(database), document, database, recommend)
+    assert database["chunk_reviews"].count_documents({}) == 0
+
+    state["down"] = False
+    review_document(build_saved_graph(database), document, database, recommend)
+    assert get_finding(database, "doc-1-0-0").status == "pending"

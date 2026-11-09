@@ -23,26 +23,24 @@ from app.data.documents import chunk_pages, extract_pages
 def evaluate_file(path: Path, recommend, critic, known_ids: set[str]) -> list[dict]:
     rows = []
     for chunk in chunk_pages(extract_pages(path.read_bytes())):
-        row = {"file": path.name, "chunk": chunk.index}
-        recommendation = recommend(chunk.text, path.name)
-        if recommendation is None:
-            row["outcome"] = "no_issue"
-        elif "block_reason" in recommendation:
-            row["outcome"] = f"blocked: {recommendation['block_reason']}"
-        else:
-            row.update(recommendation)
-            citation = check_citation(
-                recommendation.get("criterion_id"),
-                recommendation.get("quoted_passage"),
-                chunk.text,
-                known_ids,
-            )
-            if citation.valid:
-                row["outcome"] = "finding"
-                row["critic_verdict"] = critic(recommendation, chunk.text)
+        problems = recommend(chunk.text, path.name)
+        if not problems:
+            rows.append({"file": path.name, "chunk": chunk.index, "outcome": "no_issue"})
+        for problem in problems:
+            row = {"file": path.name, "chunk": chunk.index}
+            if "block_reason" in problem:
+                row["outcome"] = f"blocked: {problem['block_reason']}"
             else:
-                row["outcome"] = f"blocked: {citation.reason}"
-        rows.append(row)
+                row.update(problem)
+                citation = check_citation(
+                    problem.get("criterion_id"), problem.get("quoted_passage"), chunk.text, known_ids
+                )
+                if citation.valid:
+                    row["outcome"] = "finding"
+                    row["critic_verdict"] = critic(problem, chunk.text)
+                else:
+                    row["outcome"] = f"blocked: {citation.reason}"
+            rows.append(row)
     return rows
 
 
@@ -66,7 +64,8 @@ def summarise(rows: list[dict], calls, seconds: float, answer_key: list[dict] | 
         outcomes[row["outcome"]] = outcomes.get(row["outcome"], 0) + 1
     findings = [row for row in rows if row["outcome"] == "finding"]
     summary = {
-        "chunks": len(rows),
+        "chunks": len({(row["file"], row["chunk"]) for row in rows}),
+        "rows": len(rows),
         "outcomes": outcomes,
         "critic_supported": sum(1 for row in findings if row["critic_verdict"].startswith("supported")),
         "llm_calls": len(calls),
@@ -74,7 +73,7 @@ def summarise(rows: list[dict], calls, seconds: float, answer_key: list[dict] | 
         "input_tokens": sum(call.input_tokens or 0 for call in calls),
         "output_tokens": sum(call.output_tokens or 0 for call in calls),
         "total_seconds": round(seconds, 1),
-        "seconds_per_chunk": round(seconds / len(rows), 1) if rows else None,
+        "seconds_per_chunk": round(seconds / len({(r["file"], r["chunk"]) for r in rows}), 1) if rows else None,
     }
     if answer_key is not None:
         found = [expected for expected in answer_key if any(matches(expected, row) for row in rows)]

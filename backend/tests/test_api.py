@@ -2,7 +2,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.main as main
-from app.agents.review_flow import build_saved_graph
 from app.data.stores import get_shared_database
 from tests.conftest import make_pdf
 
@@ -76,8 +75,9 @@ def test_blocked_findings_are_hidden_but_stay_in_the_audit_log(client, database)
     def bad_recommend(source_text, document_id):
         return {"criterion_id": "NOT-IN-LIBRARY", "quoted_passage": "x", "proposed_change": "y"}
 
-    main.app.dependency_overrides[main.get_review_graph] = lambda: build_saved_graph(
-        database, recommend=bad_recommend
+    main.app.dependency_overrides[main.get_agents] = lambda: (
+        lambda text, doc: [bad_recommend(text, doc)],
+        lambda finding, text: "supported: ok",
     )
     document_id = upload(client).json()["document_id"]
 
@@ -154,12 +154,25 @@ def test_review_gives_a_clear_503_when_the_llm_is_unavailable(client, database):
     def recommend(source_text, document_id):
         raise LLMUnavailable("Ollama is not running.")
 
-    main.app.dependency_overrides[main.get_review_graph] = lambda: build_saved_graph(
-        database, recommend=recommend
-    )
+    main.app.dependency_overrides[main.get_agents] = lambda: (recommend, lambda finding, text: "x")
     document_id = upload(client).json()["document_id"]
 
     response = client.post(f"/api/documents/{document_id}/review")
 
     assert response.status_code == 503
     assert response.json()["detail"] == "Ollama is not running."
+
+
+def test_review_shows_every_problem_found_in_a_chunk(client):
+    main.app.dependency_overrides[main.get_agents] = lambda: (
+        lambda text, doc: [
+            {"criterion_id": "WCAG-3.1.3", "quoted_passage": "analgesic", "proposed_change": "Say pain medicine."},
+            {"criterion_id": "STYLE-01", "quoted_passage": "Call the clinic", "proposed_change": "Say who to call."},
+        ],
+        lambda finding, text: "supported: ok",
+    )
+    document_id = upload(client).json()["document_id"]
+
+    findings = client.post(f"/api/documents/{document_id}/review").json()["findings"]
+
+    assert sorted(f["criterion_id"] for f in findings) == ["STYLE-01", "WCAG-3.1.3"]

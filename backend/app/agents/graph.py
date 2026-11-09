@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 class FindingState(TypedDict, total=False):
     finding_id: str
+    # One problem the Recommendation agent already found. When given, the agent is not called.
+    recommendation: dict
     document_id: str
     source_text: str  # never changed by the graph, even when a reviewer edits a finding
     criterion_id: str
@@ -113,11 +115,15 @@ def build_graph(
     Without them, the fake LLM is used, so nothing here needs a real model.
     """
     fake_recommend, fake_critic = make_agents(FakeProvider())
-    recommend = recommend or fake_recommend
+    # A run here handles one finding, so recommend() returns one problem or None.
+    recommend = recommend or (lambda text, document_id: next(iter(fake_recommend(text, document_id)), None))
     critic = critic or fake_critic
 
     def recommend_node(state: FindingState) -> FindingState:
-        recommendation = recommend(state["source_text"], state["document_id"])
+        if "recommendation" in state:
+            recommendation = state["recommendation"]
+        else:
+            recommendation = recommend(state["source_text"], state["document_id"])
         if recommendation is None:
             # Nothing to flag in this chunk, so no finding is created.
             return {"status": "no_issue"}
