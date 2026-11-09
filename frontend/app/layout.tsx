@@ -22,7 +22,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             This role is simulated; outputs are not community-approved.
           </p>
           <nav aria-label="Main">
-            <Link href="/">Upload a document</Link>
+            <ul>
+              <li>
+                <Link href="/">Upload a document</Link>
+              </li>
+              <li>
+                <Link href="/audit">Audit log</Link>
+              </li>
+            </ul>
           </nav>
         </header>
         {children}

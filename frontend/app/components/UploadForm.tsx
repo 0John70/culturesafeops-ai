@@ -3,12 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { runReview, uploadDocument } from "@/lib/api";
+import { getProgress, runReview, uploadDocument, type ReviewProgress } from "@/lib/api";
+
+// How often to ask the backend how far the review has got.
+const POLL_MILLISECONDS = 2000;
 
 export default function UploadForm() {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState("");
+  const [checked, setChecked] = useState<ReviewProgress | null>(null);
   const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent) {
@@ -21,11 +25,23 @@ export default function UploadForm() {
     try {
       setProgress("Uploading the document…");
       const document = await uploadDocument(file);
-      setProgress("Checking the document. This can take a while…");
-      await runReview(document.document_id);
+      setProgress("Checking the document");
+      setChecked({ chunk_count: document.chunk_count, chunks_checked: 0 });
+      // The review is one long request, so a timer asks separately how far it has got.
+      const timer = setInterval(() => {
+        getProgress(document.document_id)
+          .then(setChecked)
+          .catch(() => {}); // a missed update is fine; the next one will catch up
+      }, POLL_MILLISECONDS);
+      try {
+        await runReview(document.document_id);
+      } finally {
+        clearInterval(timer);
+      }
       router.push(`/documents/${document.document_id}`);
     } catch (problem) {
       setProgress("");
+      setChecked(null);
       setError((problem as Error).message);
     }
   }
@@ -53,7 +69,21 @@ export default function UploadForm() {
       <button type="submit" disabled={busy}>
         Upload and check
       </button>
-      {/* Always in the page, so screen readers announce changes. */}
+      {checked && (
+        <div className="progress">
+          <label htmlFor="review-progress">
+            Parts of the document checked: {checked.chunks_checked} of {checked.chunk_count}
+          </label>
+          <progress id="review-progress" max={checked.chunk_count} value={checked.chunks_checked} />
+          <p className="hint">
+            Each part can take up to a minute with a local model. You can leave this page
+            open; the check carries on if the page is closed.
+          </p>
+        </div>
+      )}
+      {/* Always in the page, so screen readers announce changes. Only the stage is
+          announced, not every count, so screen reader users are not interrupted every
+          few seconds. */}
       <p role="status" className="status">
         {progress}
       </p>

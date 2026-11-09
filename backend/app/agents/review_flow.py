@@ -97,8 +97,15 @@ def _chunk_problems(database: Database, recommend, document: dict, chunk: dict) 
     if saved is not None:
         return saved["problems"]
     problems = recommend(chunk["text"], document["_id"])
-    database["chunk_reviews"].insert_one({"_id": chunk_id, "problems": problems})
+    database["chunk_reviews"].insert_one(
+        {"_id": chunk_id, "document_id": document["_id"], "problems": problems}
+    )
     return problems
+
+
+def chunks_checked(database: Database, document_id: str) -> int:
+    """How many chunks the Recommendation agent has finished, for the progress bar."""
+    return database["chunk_reviews"].count_documents({"document_id": document_id})
 
 
 def review_document(graph, document: dict, database: Database, recommend) -> None:
