@@ -27,6 +27,10 @@ def load_library() -> list[Criterion]:
     return [Criterion(**row) for row in json.loads(CRITERIA_FILE.read_text())]
 
 
+def criterion_ids() -> set[str]:
+    return {criterion.id for criterion in load_library()}
+
+
 def load_into_chroma(collection, criteria: list[Criterion]) -> None:
     """Makes the collection match the library. Safe to run repeatedly."""
     current_ids = {criterion.id for criterion in criteria}

@@ -25,7 +25,7 @@ Out of scope (future work): OCR and Document AI, separate Accessibility and Lang
 - Agent graph: LangGraph (Recommendation node, then Critic node, then `interrupt()` for human review, then resume with the decision). Fallback if this fails: a single-prompt RAG baseline.
 - Criteria library: Chroma vector store
 - Findings, statuses and decisions: MongoDB
-- LLM provider: undecided (see Trello card "Decide LLM provider"). Do not hard-code a provider or key.
+- LLM provider: chosen per laptop with `LLM_PROVIDER` in `backend/.env`: `ollama` (default, runs locally), `anthropic` (the Claude API, for laptops that cannot run a local model) or `fake` (tests; canned answers). All three sit behind `backend/app/agents/llm.py`. Do not hard-code a provider, model or key anywhere else.
 
 A finding record holds: id, document id, criterion id, quoted source passage, proposed change, critic verdict, status (`blocked`, `pending`, `approved`, `edited`, `rejected`), reviewer, timestamp.
 
@@ -52,7 +52,8 @@ Backend, from `backend/`:
 - Load criteria into Chroma: `python -m app.data.criteria`
 - Check criteria wording against the published pages (needs internet): `python -m app.data.verify_criteria`
 - Run: `uvicorn app.main:app --reload` (http://localhost:8000)
-- Test: `pytest` (tests that need MongoDB or Chroma are skipped if they are not running)
+- Test: `pytest` (tests that need MongoDB or Chroma are skipped if they are not running; tests always use the fake LLM)
+- Compare LLM providers: `python -m app.agents.evaluate <pdfs> --answer-key <file>` (see `backend/eval/README.md`)
 
 Frontend, from `frontend/`:
 

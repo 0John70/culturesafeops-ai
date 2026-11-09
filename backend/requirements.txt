@@ -9,3 +9,8 @@ langgraph-checkpoint-mongodb==0.5.1
 pypdf==6.21.4
 # FastAPI needs this to receive uploaded files.
 python-multipart==0.0.33
+# LLM providers. Only the one named in LLM_PROVIDER is used.
+anthropic==2.6.0
+ollama==0.6.3
+# Reads backend/.env, so keys stay out of the code.
+python-dotenv==1.2.4

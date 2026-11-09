@@ -1,0 +1,6 @@
+[
+  {"file": "sample_discharge_sheet.pdf", "text": "Take the analgesic as directed by your GP.", "criterion_ids": ["WCAG-3.1.3", "STYLE-01", "STYLE-02", "STYLE-03", "STYLE-04", "WCAG-3.1.4"], "problem": "Unexplained medical term (analgesic) and acronym (GP)"},
+  {"file": "sample_discharge_sheet.pdf", "text": "It is not unreasonable to commence ambulation prior to your follow-up review.", "criterion_ids": ["STYLE-13", "STYLE-12", "STYLE-05", "STYLE-01", "WCAG-3.1.5"], "problem": "Double negative and complicated words (commence ambulation, prior to)"},
+  {"file": "sample_discharge_sheet.pdf", "text": "Your follow-up review will be arranged pursuant to hospital policy.", "criterion_ids": ["STYLE-05", "STYLE-01", "STYLE-10", "STYLE-08"], "problem": "Complicated phrase (pursuant to) and passive voice"},
+  {"file": "sample_discharge_sheet.pdf", "text": "Click here for more details about your medicines.", "criterion_ids": ["WCAG-2.4.4"], "problem": "Link text that does not say where it goes"}
+]

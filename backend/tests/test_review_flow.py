@@ -6,6 +6,7 @@ import pytest
 from app.agents.review_flow import (
     ReviewFlowError,
     build_saved_graph,
+    review_document,
     start_finding,
     submit_decision,
 )
@@ -137,3 +138,43 @@ start_finding(graph, "f1", "doc-1", {SOURCE!r})
     submit_decision(build_saved_graph(database), "f1", APPROVE)
 
     assert get_finding(database, "f1").status == "approved"
+
+
+def test_no_issue_chunk_saves_no_finding_and_is_not_rerun(database):
+    calls = []
+
+    def recommend(source_text, document_id):
+        calls.append(1)
+        return None
+
+    graph = build_saved_graph(database, recommend=recommend)
+    document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    review_document(graph, document)
+    review_document(graph, document)
+
+    assert get_finding(database, "doc-1-0") is None
+    assert len(calls) == 1
+
+
+def test_review_carries_on_after_the_llm_was_unavailable(database):
+    from app.agents.llm import LLMUnavailable
+
+    state = {"down": True}
+
+    def critic(finding, source_text):
+        if state["down"]:
+            raise LLMUnavailable("down")
+        return "supported: ok"
+
+    graph = build_saved_graph(database, critic=critic)
+    document = {"_id": "doc-1", "chunks": [{"index": 0, "text": SOURCE}]}
+    with pytest.raises(LLMUnavailable):
+        review_document(graph, document)
+    assert get_finding(database, "doc-1-0") is None
+
+    state["down"] = False
+    review_document(graph, document)
+
+    saved = get_finding(database, "doc-1-0")
+    assert saved.status == "pending"
+    assert saved.critic_verdict == "supported: ok"
