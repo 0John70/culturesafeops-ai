@@ -1,0 +1,344 @@
+{
+  "summary": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "chunks": 5,
+    "rows": 36,
+    "outcomes": {
+      "finding": 35,
+      "no_issue": 1
+    },
+    "critic_supported": 32,
+    "llm_calls": 40,
+    "llm_call_failures": 0,
+    "input_tokens": 39756,
+    "output_tokens": 7313,
+    "total_seconds": 139.7,
+    "seconds_per_chunk": 27.9,
+    "seeded_problems": 25,
+    "seeded_problems_found": 23,
+    "findings_not_in_answer_key": 4
+  },
+  "rows": [
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-13",
+      "quoted_passage": "I do not refuse consent to the procedure.",
+      "proposed_change": "Use a positive statement: \"I agree to have this procedure.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage appears in the consent section and uses a double negative (\"do not refuse\"), which STYLE-13 warns can be misunderstood; the proposed positive wording \"I agree to have this procedure\" states consent plainly and fixes the problem."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "Fields marked in red must be completed.",
+      "proposed_change": "Mark required fields with a word or symbol as well as color, for example \"(required)\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage relies only on red color to identify required fields, which fails WCAG 1.4.1, and adding a text label such as \"(required)\" gives a non-color cue that fixes the problem."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "Tick the box below the line to agree.",
+      "proposed_change": "Name the box instead of giving its location, for example \"Tick the box labelled 'I agree'.\" Make sure the form includes this box.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The instruction \"Tick the box below the line\" locates the control only by its visual position, which WCAG 1.3.3 rules out, and the proposed change fixes this by naming the box with a label and making sure the box exists in the form."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-04",
+      "quoted_passage": "You will receive conscious sedation and the proceduralist may undertake a polypectomy if indicated.",
+      "proposed_change": "Use plain words: \"We will give you medicine to make you relaxed and sleepy. If the doctor finds small growths (polyps), they may remove them.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage uses clinical jargon (\"conscious sedation,\" \"proceduralist,\" \"polypectomy,\" \"if indicated\"), and the proposed rewrite replaces it with plain, accurate wording that fixes the STYLE-04 problem."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Bowel preparation must be commenced the day prior to the procedure.",
+      "proposed_change": "Use active voice and say who acts: \"You must start your bowel preparation the day before your test.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted sentence is passive and never says who must start the bowel preparation, and the proposed rewrite uses active voice to make clear that this is the patient's responsibility, which fixes the problem STYLE-10 describes."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-01",
+      "quoted_passage": "Risks include perforation, haemorrhage and adverse reactions to sedation",
+      "proposed_change": "Use everyday words: \"a tear in the bowel, bleeding, and bad reactions to the sleepy medicine.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage, which appears in the document, uses unfamiliar medical terms (perforation, haemorrhage, adverse reactions to sedation), and the proposed plain-language replacement addresses STYLE-01, though 'sleepy medicine' may sound condescending and a human may want to refine the wording."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "which occur in a small proportion of cases",
+      "proposed_change": "Give clear numbers if known, for example \"about 1 in X people.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The phrase \"a small proportion of cases\" is vague, and readers may read it very differently, so stating a figure such as \"about 1 in X people\" would remove the ambiguity the criterion targets."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "MRN: ______________________",
+      "proposed_change": "Expand the abbreviation: \"Medical record number (MRN)\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: \"MRN\" appears without its expanded form anywhere in the document, and expanding it to \"Medical record number (MRN)\" provides the meaning the criterion requires."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "D.O.B.: ____________________",
+      "proposed_change": "Write \"Date of birth\" in full.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage uses the abbreviation \"D.O.B.\" with no expansion, so it fails WCAG 3.1.4, and writing \"Date of birth\" in full gives readers the meaning directly."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.4",
+      "quoted_passage": "For FAQs see our website.",
+      "proposed_change": "Expand FAQs and give a descriptive link or web address, for example \"Read common questions about colonoscopy at [web address].\"",
+      "outcome": "finding",
+      "critic_verdict": "not supported: The passage contains no link at all, only a vague reference to 'our website' and the abbreviation 'FAQs', so it does not show a WCAG 2.4.4 link-purpose failure; the proposed edit would help clarity, but the problem belongs under a different criterion."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "The dressing should be maintained in situ for a period of not less than five days, and any evidence of erythema, purulent exudate or wound dehiscence must be reported without delay to the ward staff, who will arrange for a clinician to review the site.",
+      "proposed_change": "Split into short sentences, for example: \"Keep the dressing on for at least 5 days. Call the ward if the wound gets red, leaks pus or opens up.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted sentence runs to about 45 words, well over the 25-word limit, and splitting it into two short plain sentences fixes the length problem while keeping the meaning."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "If the skin around the wound looks like the red picture on the right, call us straight away.",
+      "proposed_change": "Describe the warning signs in words, such as \"if the skin around the wound is red, hot or swollen\", instead of pointing to a picture by colour and position.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted instruction relies only on colour and visual location (\"the red picture on the right\") to convey the warning signs, which breaks WCAG 1.3.3; describing the signs in words, such as red, hot or swollen skin, would fix this."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-13",
+      "quoted_passage": "It is not unreasonable to commence ambulation prior to your follow-up review.",
+      "proposed_change": "Use a plain, positive sentence, for example: \"You can start walking before your follow-up appointment.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage appears in the text and contains the double negative \"not unreasonable\", which can confuse readers, and the proposed positive rewrite (\"You can start walking before your follow-up appointment\") removes it while keeping the meaning."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-04",
+      "quoted_passage": "erythema, purulent exudate or wound dehiscence",
+      "proposed_change": "Use everyday words: \"redness, pus or the wound opening up\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage uses clinical jargon (erythema, purulent exudate, dehiscence) in a patient discharge sheet, and the proposed plain-language wording keeps the meaning while removing that jargon."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-03",
+      "quoted_passage": "Do not take NSAIDs if you have a history of GI bleeding.",
+      "proposed_change": "Expand the acronyms and name examples, for example: \"Do not take anti-inflammatory medicines (NSAIDs, such as ibuprofen) if you have had bleeding in your stomach or gut.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage uses \"NSAIDs\" and \"GI\" without expanding them, which breaks STYLE-03, and the proposed rewording explains both terms in plain language."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "Take the analgesic as directed by your GP. Do not take NSAIDs if you have a history of GI bleeding. Take one tablet with food every morning.",
+      "proposed_change": "Make clear which medicine the \"one tablet\" refers to. Name the pain medicine and give one clear set of instructions.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage is ambiguous because \"one tablet\" could mean the analgesic or an NSAID, and it gives two conflicting dosing instructions (\"as directed by your GP\" versus a fixed morning dose); naming the medicine and giving one set of instructions would remove both problems."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-01",
+      "quoted_passage": "Take the analgesic as directed by your GP.",
+      "proposed_change": "Use \"pain medicine\" and say who decides the dose, for example \"Take your pain medicine as your doctor told you.\" Expand GP as \"general practitioner (GP)\" or use \"family doctor\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted sentence appears in the document and uses \"analgesic\", a word many readers won't know, along with the unexpanded abbreviation \"GP\". Replacing them with \"pain medicine\" and \"family doctor\" or an expanded \"general practitioner (GP)\" directly addresses the familiar-words criterion."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-05",
+      "quoted_passage": "maintained in situ for a period of not less than five days",
+      "proposed_change": "Simplify to \"kept on for at least 5 days\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted phrase uses long, formal wording (\"maintained in situ\", \"for a period of not less than\") that the criterion targets, and \"kept on for at least 5 days\" keeps the meaning in simpler words."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.10",
+      "quoted_passage": "Your follow-up appointment",
+      "proposed_change": "This heading has no content under it. Add the appointment details, or remove the heading.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The heading 'Your follow-up appointment' ends the document with no content beneath it, so it does not organize any content, and adding the details or removing the heading would fix this."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-02",
+      "quoted_passage": "knee arthroscopy",
+      "proposed_change": "Explain the term on first use, for example \"knee arthroscopy (keyhole surgery on your knee)\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: \"Knee arthroscopy\" is an unusual medical term that the document never explains, and adding a plain-language gloss such as \"keyhole surgery on your knee\" on first use would address STYLE-02."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "WCAG-2.4.4",
+      "quoted_passage": "Click here for more details about your appointment.",
+      "proposed_change": "Make the link text describe where it goes, for example \"Read more about your follow-up appointment\".",
+      "outcome": "finding",
+      "critic_verdict": "not supported: Even if \"Click here\" is the link, the rest of its sentence (\"for more details about your appointment\") counts as programmatically determined link context under 2.4.4, so this is not clearly a 2.4.4 failure; the proposed change is better practice and fits the stricter 2.4.9 (link text alone)."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Section 7",
+      "proposed_change": "Use a heading that describes the topic, for example \"When you will hear about your appointment\".",
+      "outcome": "finding",
+      "critic_verdict": "supported: The heading \"Section 7\" says nothing about its content, which explains that a letter with the date and time will be sent, so the proposed descriptive heading fits that content and would fix the WCAG 2.4.6 problem."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-05",
+      "quoted_passage": "pursuant to hospital policy",
+      "proposed_change": "Use simpler words, for example \"following hospital rules\", or remove the phrase if it is not needed.",
+      "outcome": "finding",
+      "critic_verdict": "supported: \"Pursuant to\" is formal legal wording that plain language guidance says to replace, and \"following hospital rules\" is a simpler, clearer alternative that keeps the meaning."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "Use active voice and say who does it, for example \"We will book your follow-up appointment.\"",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage uses passive voice ('will be arranged') without saying who arranges the review, and the proposed active rewrite ('We will book your follow-up appointment') makes clear who is responsible."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-01",
+      "quoted_passage": "follow-up review",
+      "proposed_change": "Use everyday words, for example \"follow-up appointment\" or \"check-up\".",
+      "outcome": "finding",
+      "critic_verdict": "not supported: \"Follow-up review\" uses common words most readers understand, while the truly unfamiliar term in the sentence is \"pursuant\", so the quote misses the real STYLE-01 problem and the change leaves it unfixed."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "Follow the green line on the floor to reach the clinic.",
+      "proposed_change": "Add directions that do not rely on colour, such as the building, floor and signs to follow, and say staff at the main entrance can help.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The wayfinding instruction depends only on colour (a green line), which matches the WCAG 1.3.3 problem, and adding non-colour directions plus staff help at the entrance would fix it."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "Follow the green line",
+      "proposed_change": "Do not use colour as the only way to identify the route. Also name the line by its signs or labels, for example 'Outpatients'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The directions 'Follow the green line on the floor' identify the route by colour alone, which excludes colour-blind readers, and naming the line by its signs or labels gives a non-colour cue that fixes the problem."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.4",
+      "quoted_passage": "click here",
+      "proposed_change": "Use link text that says where the link goes, for example 'Read more about outpatient appointments'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The link text 'click here' does not say where the link goes, and its context 'To learn more' does not either, so the proposed descriptive link text would resolve the 2.4.4 issue."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-03",
+      "quoted_passage": "CNC",
+      "proposed_change": "Spell out the acronym, for example 'Clinical Nurse Consultant', or just say 'a senior nurse'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage uses 'CNC' in the Referrals section without ever expanding it, which breaches STYLE-03, and spelling it out or replacing it with 'a senior nurse' would fix the problem."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "This policy applies to all ambulatory care services delivered within the facility, inclusive of allied health, and is to be read in conjunction with the relevant procedures and any applicable legislative instruments as amended from time to time.",
+      "proposed_change": "Split this into short sentences, for example: 'This policy covers all our outpatient clinics, including allied health. Read it with our procedures and the law.'",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted Scope sentence appears verbatim and runs to about 38 words, well over the 25-word limit, and the proposed split yields short sentences that keep its meaning."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-04",
+      "quoted_passage": "triaged",
+      "proposed_change": "Explain in plain words, for example 'A senior nurse will read your referral and decide how soon you need to be seen.'",
+      "outcome": "finding",
+      "critic_verdict": "supported: 'Triaged' is clinical jargon most readers won't know, and the plain-words explanation that a senior nurse reads the referral and decides how soon you need to be seen fixes it while keeping the meaning."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-01",
+      "quoted_passage": "ambulatory care services",
+      "proposed_change": "Use everyday words such as 'outpatient clinics'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: 'Ambulatory care services' is unfamiliar jargon for most readers, and replacing it with 'outpatient clinics' (already used in the Purpose section) gives an everyday, consistent term."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-05",
+      "quoted_passage": "In the event that you are unable to attend, you are required to notify the clinic in a timely manner.",
+      "proposed_change": "Use simpler words and give a clear timeframe, for example 'If you cannot come, call the clinic as soon as you can.'",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage appears in the text and uses wordy phrases like 'in the event that', 'are required to notify' and 'in a timely manner', and the proposed plain-language rewrite replaces them with simpler, clearer words, which fixes the STYLE-05 problem."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Section 9",
+      "proposed_change": "Replace this with a heading that describes the section's content, or remove it if the section is empty.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The heading 'Section 9' does not describe any topic and has no content under it, so it fails WCAG 2.4.6, and replacing it with a descriptive heading or removing it would fix the problem."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Failure to attend on two occasions may result in discharge back to your referrer.",
+      "proposed_change": "Use active voice and plain words, for example 'If you miss two appointments, we may send you back to the doctor who referred you.'",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage is in the document and uses passive, nominalised phrasing that hides who acts ('may result in discharge'), and the proposed rewrite makes clear that the service is the actor and that missing two appointments is the patient's responsibility."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "outcome": "no_issue"
+    }
+  ]
+}
