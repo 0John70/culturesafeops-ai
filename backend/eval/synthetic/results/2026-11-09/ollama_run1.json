@@ -1,0 +1,317 @@
+{
+  "summary": {
+    "provider": "ollama",
+    "model": "gemma4:e2b",
+    "chunks": 5,
+    "rows": 33,
+    "outcomes": {
+      "finding": 32,
+      "no_issue": 1
+    },
+    "critic_supported": 28,
+    "llm_calls": 37,
+    "llm_call_failures": 0,
+    "input_tokens": 16243,
+    "output_tokens": 22134,
+    "total_seconds": 189.6,
+    "seconds_per_chunk": 37.9,
+    "seeded_problems": 25,
+    "seeded_problems_found": 16,
+    "findings_not_in_answer_key": 15
+  },
+  "rows": [
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "A colonoscopy is a test that looks inside your bowel with a thin, flexible camera.",
+      "proposed_change": "Keep sentences short. Make the description simpler.",
+      "outcome": "finding",
+      "critic_verdict": "not supported: The quoted sentence is already within the acceptable range, and the proposed change is too vague to confirm it will meet the specific length requirement."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-05",
+      "quoted_passage": "You will receive conscious sedation and the proceduralist may undertake a polypectomy if indicated.",
+      "proposed_change": "Explain 'polypectomy' and use simpler language for the procedure.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage uses medical jargon ('polypectomy') which violates the principle of using the simplest, clearest option, and the proposed change directly addresses this by aiming for simpler language."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Bowel preparation must be commenced the day prior to the procedure.",
+      "proposed_change": "Use active voice. State clearly who must do the preparation.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passive voice obscures who must perform the action, and the proposed change would clarify the responsibility."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "polypectomy",
+      "proposed_change": "Expand the medical term 'polypectomy' for clarity.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passage lacks an expansion for the medical term 'polypectomy', which violates the criterion requiring a mechanism for identifying the expanded form or meaning of complex terms."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.5",
+      "quoted_passage": "Risks include perforation, haemorrhage and adverse reactions to sedation, which occur in a small proportion of cases.",
+      "proposed_change": "Simplify the language and break the complex sentence into shorter statements.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses the potential complexity of the language, which is necessary to ensure the text meets the accessibility requirements of WCAG 3.1.5."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "Fields marked in red must be completed.",
+      "proposed_change": "Do not rely on color. Use clear labels or text to indicate required fields.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage relies on color to indicate required fields, and replacing it with text labels addresses the criterion."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "Tick the box below the line to agree. I do not refuse consent to the procedure.",
+      "proposed_change": "Provide clear instructions for signing and agreeing.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage lacks clear instructions for agreeing, and providing clear instructions for signing and agreeing would improve clarity for the user."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.4",
+      "quoted_passage": "For FAQs see our website.",
+      "proposed_change": "Ensure the link text clearly states the purpose of the link.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses the potential ambiguity by requiring the link text to be more explicit about the link's purpose."
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Consent form: colonoscopy",
+      "proposed_change": "Use a clear heading for the document section.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The document requires clear headings to describe the purpose of each section, which the proposed change would address."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "It is not unreasonable to commence ambulation prior to your follow-up review.",
+      "proposed_change": "Tell us if you can walk before your follow-up appointment.",
+      "outcome": "finding",
+      "critic_verdict": "not supported: The quoted sentence adheres to the length requirement, so the proposed change does not fix a violation of the criterion."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "The dressing should be maintained in situ for a period of not less than five days, and any evidence of erythema, purulent exudate or wound dehiscence must be reported without delay to the ward staff, who will arrange for a clinician to review the site.",
+      "proposed_change": "Keep the dressing in place for at least five days. Tell staff immediately if you see redness, pus, or a wound opening.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change improves clarity by using active voice to clearly assign responsibilities to the patient and staff."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.5",
+      "quoted_passage": "any evidence of erythema, purulent exudate or wound dehiscence",
+      "proposed_change": "Explain these medical terms simply, or use common language for symptoms.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses the use of complex medical terminology, which violates the requirement for text readability appropriate for the target audience."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "If the skin around the wound looks like the red picture on the right, call us straight away.",
+      "proposed_change": "Describe the visual cue clearly instead of relying on an external image.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The quoted passage relies on a visual cue (a picture) to prompt an action, and describing the visual cue clearly would improve accessibility."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Wound care",
+      "proposed_change": "Use a clear heading that describes the content, like 'How to Care for Your Wound'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change clarifies the instructional nature of the content, making the heading more descriptive of its purpose."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.10",
+      "quoted_passage": "Your follow-up appointment",
+      "proposed_change": "Use a clear heading for the section, like 'What to Expect at Your Follow-up'.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change improves the clarity and organization of the section by providing a more descriptive heading."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "analgesic",
+      "proposed_change": "Expand the abbreviation or use a common term for pain medicine.",
+      "outcome": "finding",
+      "critic_verdict": "not supported: The quoted passage uses the full word 'analgesic,' which is not an abbreviation, thus it does not demonstrate a failure of the criterion regarding identifying expanded forms of abbreviations."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-04",
+      "quoted_passage": "Do not take NSAIDs if you have a history of GI bleeding.",
+      "proposed_change": "Explain what NSAIDs are and why you should avoid them if you have stomach bleeding.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses the potential lack of clarity caused by using the acronym NSAIDs, which aligns with the goal of removing jargon."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Take one tablet with food every morning.",
+      "proposed_change": "Use active voice to instruct clearly: 'Take one tablet with food each morning.'",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change directly addresses the criterion by ensuring the instruction uses active voice for maximum clarity regarding the required action."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-02",
+      "quoted_passage": "pursuant to hospital policy",
+      "proposed_change": "Replace 'pursuant to hospital policy' with simpler language explaining how the review is arranged.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The phrase is overly formal and the proposed change would improve clarity by explaining the arrangement."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "Use active voice to clarify who arranges the review.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The passive voice obscures the agent responsible for arranging the review, and using active voice will clarify this."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "Keep sentences shorter and more direct.",
+      "outcome": "finding",
+      "critic_verdict": "supported: Although the sentence is short enough, making it shorter and more direct aligns with improving clarity for digital content."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "WCAG-2.4.4",
+      "quoted_passage": "Click here for more details about your appointment.",
+      "proposed_change": "Ensure the link text clearly states the action and purpose of the link.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses the potential lack of clarity in the link text, which is necessary to ensure the purpose of the link can be determined."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Section 7",
+      "proposed_change": "Ensure section headings clearly describe the topic of the content within that section.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The heading 'Section 7' does not describe the content, which is about scheduling a follow-up review, and ensuring headings describe the topic would fix this issue."
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-01",
+      "quoted_passage": "We will send you a letter with the date and time.",
+      "proposed_change": "Use more direct language when stating what will happen.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change aims to improve clarity and directness, which aligns with the goal of using familiar language."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-2.4.6",
+      "quoted_passage": "Outpatient service access policy",
+      "proposed_change": "Use a clear heading that describes the content, such as 'How to Get an Appointment'.",
+      "outcome": "finding",
+      "critic_verdict": "not supported: The proposed change is too narrow as the document covers more than just how to get an appointment, including scope and cancellation policies."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.5",
+      "quoted_passage": "This policy applies to all ambulatory care services delivered within the facility, inclusive of allied health, and is to be read in conjunction with the relevant procedures and any applicable legislative instruments as amended from time to time.",
+      "proposed_change": "Simplify this sentence to explain what services are covered.",
+      "outcome": "finding",
+      "critic_verdict": "supported: Simplifying the scope explanation directly addresses the potential complexity of the text, which could otherwise exceed the required reading ability level."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-05",
+      "quoted_passage": "This policy explains how people can get an appointment at our outpatient clinics.",
+      "proposed_change": "Explain the purpose using simpler, direct language.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change aligns with the criterion by suggesting the simplification of language to improve clarity."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "CNC",
+      "proposed_change": "Expand the acronym CNC upon first use.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The text uses the acronym CNC without defining it, and expanding it upon first use would provide the necessary mechanism for identifying its meaning."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-04",
+      "quoted_passage": "Referrals will be triaged by the CNC in accordance with clinical urgency.",
+      "proposed_change": "Remove jargon like 'triaged' and explain how referrals are handled.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change directly addresses the lack of clarity by requiring an explanation of the referral handling process, which removes the specialized jargon."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-09",
+      "quoted_passage": "Appointments are allocated on a rolling basis.",
+      "proposed_change": "Keep sentences short and use clearer terms for appointment scheduling.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change addresses clarity, which is a valid stylistic concern for policy writing."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "Failure to attend on two occasions may result in discharge back to your referrer.",
+      "proposed_change": "Rephrase this to clearly state the consequence for not showing up.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The original phrasing is ambiguous regarding the specific consequence, and the proposed change aims to improve clarity by explicitly stating the result of not attending."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-12",
+      "quoted_passage": "Failure to attend on two occasions may result in discharge back to your referrer.",
+      "proposed_change": "Write this sentence in a positive or neutral way, focusing on the required action.",
+      "outcome": "finding",
+      "critic_verdict": "supported: The proposed change aims to reframe the sentence to focus on the required action rather than the negative consequence."
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "outcome": "no_issue"
+    }
+  ]
+}

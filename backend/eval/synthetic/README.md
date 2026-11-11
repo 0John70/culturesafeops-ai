@@ -68,3 +68,56 @@ What changed:
 - Still missed in both runs: the abbreviated form labels (MRN, D.O.B.), and the wordy
   sentences in the policy's referral and cancellation sections.
 - Reviews take about 50% longer, because there are more findings to check.
+
+## Provider comparison (9 November 2026)
+
+Three runs each over all three documents, same code and answer key. Claude Opus 5.5 with
+`effort: medium` through the Claude API; gemma4:e2b through local Ollama on an M5 Mac with
+16 GB. The full results of every run are in `results/2026-11-09/`.
+
+| | Claude Opus 5.5 | gemma4:e2b (local) |
+|---|---|---|
+| Seeded problems found (of 25) | 23, 22, 23 | 16, 14, 19 |
+| Right place, any criterion | 24, 23, 25 | 19, 17, 19 |
+| Findings per run | 34 to 35 | 31 to 32 |
+| Findings not in the answer key | 3 to 4 | 11 to 15 |
+| Blocked by the citation check | 0 | 0 |
+| Failed or invalid replies | 0 | 0 |
+| Critic said supported | 32 to 33 of 34 to 35 | 27 to 29 of 31 to 32 |
+| Time for all three documents | 139 to 142 s | 177 to 190 s |
+| Cost per run | about US$0.30 | free |
+
+The cost is estimated from the token counts the API reported, at list prices
+(US$4 input and US$20 output per million tokens); the Claude Console has the real figure.
+
+What this shows:
+- Claude found more seeded problems, with less variation between runs and fewer findings
+  outside the answer key, so a reviewer would have less to reject.
+- The local model is free and keeps text on the laptop, but found about 6 fewer problems
+  per run and varied more.
+- "Appointments are allocated on a rolling basis." was missed by the local model in every
+  run and by Claude in two of three.
+- Claude flagged "Failure to attend on two occasions..." in every run, but under STYLE-10
+  or STYLE-11, which the answer key does not list for it, so it never counted. That is a
+  question for whoever checks the answer key, not necessarily a miss.
+- The local model missed the MRN and D.O.B. form labels and "Follow the green line" in
+  every run; Claude found them in most or all runs.
+- In both, the Critic agreed with almost every finding.
+- Three runs over 25 seeded problems in three short documents is a small test. Report
+  these as results from our synthetic set, not as general accuracy.
+
+### The trade-off
+
+This is not a clear win for either option.
+
+- **Claude API:** better findings in these tests, but document text is sent to a third
+  party for every review.
+- **Local gemma4:e2b:** about 6 fewer seeded problems found per run and more findings to
+  reject, but document text never leaves the laptop.
+
+For a tool meant for patient-facing health forms, keeping text on the laptop is a real
+reason to keep the local model as the intended default, as long as we report what it costs
+in accuracy. Our test documents are all synthetic, so nothing is at risk today.
+
+The repo default (`LLM_PROVIDER=ollama`) is unchanged. Whether to keep it is for the team
+to decide with these results.
