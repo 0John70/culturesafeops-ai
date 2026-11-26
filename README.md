@@ -63,3 +63,7 @@ Tests that need MongoDB or Chroma are skipped, with a message, if `docker compos
 ## Demo
 
 The run sheet for the demo videos is in [`docs/demo-script.md`](docs/demo-script.md).
+
+## Accessibility of this interface
+
+The WCAG 2.2 AA self-audit, with its method, results and what it does not cover, is in [`docs/wcag-audit.md`](docs/wcag-audit.md).
