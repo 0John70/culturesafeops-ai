@@ -1,0 +1,160 @@
+{
+  "summary": {
+    "pipeline": "baseline",
+    "provider": "ollama",
+    "model": "gemma4:e2b",
+    "chunks": 5,
+    "rows": 15,
+    "outcomes": {
+      "finding": 15
+    },
+    "critic_supported": 0,
+    "findings": 15,
+    "llm_calls": 5,
+    "llm_call_failures": 0,
+    "input_tokens": 2050,
+    "output_tokens": 4033,
+    "total_seconds": 31.7,
+    "seconds_per_chunk": 6.3,
+    "seeded_problems": 25,
+    "seeded_problems_found": 9,
+    "findings_not_in_answer_key": 6
+  },
+  "rows": [
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "Fields marked in red must be completed.",
+      "proposed_change": "Clearly indicate which fields need completion, rather than relying solely on visual cues like color.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "Tick the box below the line to agree.",
+      "proposed_change": "Provide explicit instructions on how to provide consent (e.g., 'Check the box to agree to the terms').",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "I do not refuse consent to the procedure.",
+      "proposed_change": "Rephrase this statement to clearly state the requirement for patient agreement.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-14",
+      "quoted_passage": "Example Health Service. Synthetic document written for testing. It is not about a real patient.",
+      "proposed_change": "Remove this introductory text as it is not relevant to the patient.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-06",
+      "quoted_passage": "Take the analgesic as directed by your GP.",
+      "proposed_change": "Take the pain medicine as directed by your doctor.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-12",
+      "quoted_passage": "Do not take NSAIDs if you have a history of GI bleeding.",
+      "proposed_change": "You should not take NSAIDs if you have a history of stomach bleeding.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-14",
+      "quoted_passage": "It is not unreasonable to commence ambulation prior to your follow-up review.",
+      "proposed_change": "You can start walking before your follow-up appointment.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "If the skin around the wound looks like the red picture on the right, call us straight away.",
+      "proposed_change": "If the skin around the wound looks bad, call us immediately.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "Arrange your follow-up review according to hospital policy.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "We will send you a letter with the date and time.",
+      "proposed_change": "We will send you a letter with the date and time.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "Referrals will be triaged by the CNC in accordance with clinical urgency.",
+      "proposed_change": "Define or explain the abbreviation CNC.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Appointments are allocated on a rolling basis.",
+      "proposed_change": "State who allocates the appointments (e.g., 'We allocate appointments on a rolling basis.')",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Failure to attend on two occasions may result in discharge back to your referrer.",
+      "proposed_change": "Make the consequence clearer regarding the user's required action (e.g., 'If you fail to attend twice, you will be discharged back to your referrer.')",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "Not applicable.",
+      "proposed_change": "Explain what is not applicable in this context.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-12",
+      "quoted_passage": "Not applicable.",
+      "proposed_change": "Write a positive statement regarding the situation.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    }
+  ]
+}

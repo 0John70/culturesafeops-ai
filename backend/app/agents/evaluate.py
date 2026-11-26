@@ -3,6 +3,9 @@
 Run with, for example:
     LLM_PROVIDER=ollama python -m app.agents.evaluate eval/*.pdf --answer-key eval/answer_key.json
 
+Add --pipeline baseline to measure the single-prompt RAG baseline instead
+(see baseline.py). It has no Critic, so its findings show "no critic".
+
 Nothing is saved to the database and no reviewer is involved. It reports what the
 agents proposed, what the citation check blocked, how long it took and, with an
 answer key, how many of the seeded problems were found.
@@ -37,7 +40,8 @@ def evaluate_file(path: Path, recommend, critic, known_ids: set[str]) -> list[di
                 )
                 if citation.valid:
                     row["outcome"] = "finding"
-                    row["critic_verdict"] = critic(problem, chunk.text)
+                    # The baseline has no Critic, so there is no verdict to record.
+                    row["critic_verdict"] = critic(problem, chunk.text) if critic else "no critic"
                 else:
                     row["outcome"] = f"blocked: {citation.reason}"
             rows.append(row)
@@ -68,6 +72,7 @@ def summarise(rows: list[dict], calls, seconds: float, answer_key: list[dict] | 
         "rows": len(rows),
         "outcomes": outcomes,
         "critic_supported": sum(1 for row in findings if row["critic_verdict"].startswith("supported")),
+        "findings": len(findings),
         "llm_calls": len(calls),
         "llm_call_failures": sum(1 for call in calls if call.outcome != "ok"),
         "input_tokens": sum(call.input_tokens or 0 for call in calls),
@@ -90,10 +95,23 @@ def main() -> None:
     parser.add_argument("pdfs", nargs="+", type=Path)
     parser.add_argument("--answer-key", type=Path, help="JSON list of seeded problems")
     parser.add_argument("--out", type=Path, help="Write every row and the summary as JSON")
+    parser.add_argument(
+        "--pipeline",
+        choices=["agents", "baseline"],
+        default="agents",
+        help="agents: Recommendation + Critic (the app). baseline: single-prompt RAG, no Critic.",
+    )
     args = parser.parse_args()
 
     provider = get_provider()
-    recommend, critic = make_agents(provider)
+    if args.pipeline == "baseline":
+        # Imported here so the agents run does not need Chroma.
+        from app.agents.baseline import make_baseline
+        from app.data.stores import get_criteria_collection
+
+        recommend, critic = make_baseline(provider, get_criteria_collection()), None
+    else:
+        recommend, critic = make_agents(provider)
     answer_key = json.loads(args.answer_key.read_text()) if args.answer_key else None
 
     started = time.monotonic()
@@ -101,6 +119,7 @@ def main() -> None:
     for path in args.pdfs:
         rows += evaluate_file(path, recommend, critic, criterion_ids())
     summary = {
+        "pipeline": args.pipeline,
         "provider": provider.name,
         "model": provider.model,
         **summarise(rows, provider.calls, time.monotonic() - started, answer_key),
