@@ -117,6 +117,34 @@ def test_ollama_missing_model_says_how_to_get_it(monkeypatch):
         provider.ask("system", "prompt", Small)
 
 
+def test_ollama_timeout_gives_a_clear_message(monkeypatch):
+    import httpx
+
+    provider = ollama_with(monkeypatch, FakeOllamaClient(error=httpx.ReadTimeout("slow")))
+
+    with pytest.raises(LLMUnavailable, match="took longer than"):
+        provider.ask("system", "prompt", Small)
+    assert provider.calls[-1].outcome == "unavailable"
+
+
+def test_ollama_dropped_connection_gives_a_clear_message(monkeypatch):
+    import httpx
+
+    provider = ollama_with(monkeypatch, FakeOllamaClient(error=httpx.RemoteProtocolError("closed")))
+
+    with pytest.raises(LLMUnavailable, match="connection to Ollama failed"):
+        provider.ask("system", "prompt", Small)
+
+
+def test_claude_without_a_key_says_which_setting_is_missing(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+
+    with pytest.raises(LLMUnavailable, match="ANTHROPIC_API_KEY is not set"):
+        get_provider()
+
+
 # --- Claude API, with HTTP replaced so no key or network is needed ---
 
 

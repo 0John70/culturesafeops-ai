@@ -11,12 +11,16 @@ import time
 from dataclasses import dataclass, field
 from typing import Literal, TypeVar
 
+import httpx
 from dotenv import load_dotenv
 from pydantic import BaseModel, ValidationError
 
 load_dotenv()  # reads backend/.env if it exists; real environment variables win
 
 Reply = TypeVar("Reply", bound=BaseModel)
+
+# How long one chunk may take on a local model before giving up.
+OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "300"))
 
 
 class LLMError(Exception):
@@ -83,7 +87,7 @@ class OllamaProvider(Provider):
         headers = {"Authorization": f"Bearer {key}"} if key else None
         # Ollama's cloud does not support a schema in "format", only plain JSON.
         self.cloud = "ollama.com" in host
-        self.client = ollama.Client(host=host, headers=headers, timeout=300)
+        self.client = ollama.Client(host=host, headers=headers, timeout=OLLAMA_TIMEOUT_SECONDS)
         self.errors = ollama
 
     def _ask(self, system, prompt, schema):
@@ -103,6 +107,15 @@ class OllamaProvider(Provider):
             raise LLMUnavailable(
                 "Ollama is not running. Start the Ollama app, or set LLM_PROVIDER in backend/.env."
             )
+        except httpx.TimeoutException:
+            # A small laptop can take minutes per chunk. Finished chunks are kept,
+            # so running the review again carries on from here.
+            raise LLMUnavailable(
+                f"Ollama took longer than {OLLAMA_TIMEOUT_SECONDS} seconds to answer. "
+                "Try again, or use a smaller model."
+            )
+        except httpx.HTTPError:
+            raise LLMUnavailable("The connection to Ollama failed. Check that Ollama is running.")
         except self.errors.ResponseError as error:
             if error.status_code == 404:
                 raise LLMUnavailable(
@@ -124,6 +137,12 @@ class AnthropicProvider(Provider):
         self.effort = os.getenv("ANTHROPIC_EFFORT", "medium")
         self.client = anthropic.Anthropic(timeout=300)
         self.errors = anthropic
+        # Without a key the SDK only fails at the first request, with a TypeError
+        # the app cannot explain. Checking here gives a clear message instead.
+        if not (self.client.api_key or self.client.auth_token):
+            raise LLMUnavailable(
+                "LLM_PROVIDER is anthropic but ANTHROPIC_API_KEY is not set in backend/.env."
+            )
 
     def _ask(self, system, prompt, schema):
         anthropic = self.errors
