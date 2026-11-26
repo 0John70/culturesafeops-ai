@@ -121,3 +121,52 @@ in accuracy. Our test documents are all synthetic, so nothing is at risk today.
 
 The repo default (`LLM_PROVIDER=ollama`) is unchanged. Whether to keep it is for the team
 to decide with these results.
+
+## Single-prompt RAG baseline (26 November 2026)
+
+Assessment 1 promised a comparison with a simpler design. The baseline (`app/agents/baseline.py`)
+retrieves the 5 criteria closest to each chunk from Chroma and asks the LLM once. It has no
+Critic agent and no reviewer pause. The LangGraph version puts the whole library (23 criteria)
+in the prompt, then runs the Critic on each finding. Both go through the same citation check
+and answer-key scoring. The agent and document code has not changed since 9 November, so the
+LangGraph figures are the runs above.
+
+    LLM_PROVIDER=anthropic python -m app.agents.evaluate eval/synthetic/*.pdf --answer-key eval/synthetic/answer_key.json --pipeline baseline --out run1.json
+
+Raw results are in `results/2026-11-26/`. Three runs each.
+
+| Measure | LangGraph, Claude | Baseline, Claude | LangGraph, gemma4:e2b | Baseline, gemma4:e2b |
+|---|---|---|---|---|
+| Seeded problems found, strict (of 25) | 23, 22, 23 | 16, 17, 17 | 16, 14, 19 | 8, 9, 8 |
+| Right place, any criterion (of 25) | 24, 23, 25 | 19, 20, 20 | 19, 17, 19 | 10, 11, 10 |
+| Findings passing the citation check | 34 to 35 | 25 to 28 | 31 to 32 | 9 to 15 |
+| Findings not in the answer key | 3 to 4 | 3 to 5 | 11 to 15 | 1 to 6 |
+| Blocked by the citation check | 0 | 0 | 0 | 0 |
+| LLM calls | 39 to 40 | 5 | 36 to 37 | 5 |
+| Input / output tokens | ~39,500 / ~7,200 | ~6,650 / ~2,430 | ~16,000 / ~21,300 | ~2,050 / ~4,000 |
+| Time for all three documents | ~140 s | ~25 s | ~180 s | ~36 s |
+
+### What explains the gap
+
+- **Retrieval is the main cause, not the missing Critic.** The Critic never removes a finding,
+  so it cannot change how many problems are found. For 7 of the 25 seeded problems, none of the
+  criteria the answer key lists were among the 5 retrieved for that chunk, so the baseline
+  could not cite them. With Claude, those 7 are 7 of the 8 or 9 problems the baseline missed
+  in each run.
+- **The baseline is about five times cheaper and faster**: 5 calls instead of about 40, and
+  roughly a sixth of the tokens with Claude.
+- **The local model suffers more** from the shorter prompt: it found about half as many problems
+  as with the LangGraph version, though it also raised fewer findings outside the answer key.
+- **No finding was blocked in any run**, in either design. The citation check found nothing to
+  stop on this set, so it was not tested hard here; its unit tests cover the blocked path.
+
+### What this means for the design
+
+The library is small (23 criteria), so putting all of it in the prompt is affordable and finds
+more. Retrieval would matter for a much larger library, and would then need to be tuned, for
+example by retrieving more criteria per chunk. The baseline also gives the reviewer no Critic
+verdict, no pause point and no audit trail, which are the reasons LangGraph was chosen in
+Assessment 1. Its lower cost does not outweigh the problems it misses.
+
+The same limits as above apply: three short synthetic documents, 25 seeded problems, and an
+answer key written by one person.

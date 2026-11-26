@@ -1,0 +1,112 @@
+{
+  "summary": {
+    "pipeline": "baseline",
+    "provider": "ollama",
+    "model": "gemma4:e2b",
+    "chunks": 5,
+    "rows": 10,
+    "outcomes": {
+      "finding": 9,
+      "no_issue": 1
+    },
+    "critic_supported": 0,
+    "findings": 9,
+    "llm_calls": 5,
+    "llm_call_failures": 0,
+    "input_tokens": 2050,
+    "output_tokens": 3850,
+    "total_seconds": 43.4,
+    "seconds_per_chunk": 8.7,
+    "seeded_problems": 25,
+    "seeded_problems_found": 8,
+    "findings_not_in_answer_key": 1
+  },
+  "rows": [
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "Fields marked in red must be completed.",
+      "proposed_change": "Clearly state which fields require completion, rather than relying on visual marking (e.g., 'Complete all fields marked with an asterisk').",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "Tick the box below the line to agree. I do not refuse consent to the procedure.",
+      "proposed_change": "Rephrase the agreement instruction to clearly state the action required for consent (e.g., 'Check the box to confirm your consent').",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-12",
+      "quoted_passage": "It is not unreasonable to commence ambulation prior to your follow-up review.",
+      "proposed_change": "You can start walking before your follow-up review.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-14",
+      "quoted_passage": "The dressing should be maintained in situ for a period of not less than five days, and any evidence of erythema, purulent exudate or wound dehiscence must be reported without delay to the ward staff, who will arrange for a clinician to review the site.",
+      "proposed_change": "Keep the dressing in place for at least five days. Report any signs of redness, pus, or wound opening immediately to the ward staff.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "If the skin around the wound looks like the red picture on the right, call us straight away.",
+      "proposed_change": "If the skin around the wound looks red, call us immediately.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "The hospital will arrange your follow-up review according to policy.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "Referrals will be triaged by the CNC in accordance with clinical urgency.",
+      "proposed_change": "Define or explain the abbreviation 'CNC' for clarity.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Appointments are allocated on a rolling basis.",
+      "proposed_change": "Change to active voice: 'Staff will allocate appointments on a rolling basis.'",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "In the event that you are unable to attend, you are required to notify the clinic in a timely manner.",
+      "proposed_change": "Rephrase to clearly state the action required: 'If you cannot attend, you must notify the clinic promptly.'",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "outcome": "no_issue"
+    }
+  ]
+}

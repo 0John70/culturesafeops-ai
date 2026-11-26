@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "pipeline": "baseline",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "chunks": 5,
+    "rows": 28,
+    "outcomes": {
+      "finding": 27,
+      "no_issue": 1
+    },
+    "critic_supported": 0,
+    "findings": 27,
+    "llm_calls": 5,
+    "llm_call_failures": 0,
+    "input_tokens": 6652,
+    "output_tokens": 2425,
+    "total_seconds": 26.9,
+    "seconds_per_chunk": 5.4,
+    "seeded_problems": 25,
+    "seeded_problems_found": 16,
+    "findings_not_in_answer_key": 5
+  },
+  "rows": [
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "Fields marked in red must be completed.",
+      "proposed_change": "Mark required fields with a word or symbol as well as color, for example \"(required)\" or an asterisk, and explain it.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "Tick the box below the line to agree.",
+      "proposed_change": "Name the box instead of describing where it is, for example \"Tick the box labelled 'I agree' to give consent.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "I do not refuse consent to the procedure.",
+      "proposed_change": "Use a clear positive statement: \"I agree to have this procedure.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Bowel preparation must be commenced the day prior to the procedure.",
+      "proposed_change": "Say who does it: \"You must start your bowel preparation the day before your test.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "the proceduralist may undertake a polypectomy if indicated",
+      "proposed_change": "Say who decides and what happens: \"If the doctor finds small growths (polyps), they may remove them during the test.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "MRN: ______________________",
+      "proposed_change": "Explain the label: \"Medical record number (MRN). Staff can fill this in for you.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.3.2",
+      "quoted_passage": "D.O.B.: ____________________",
+      "proposed_change": "Write the label in full and show the format: \"Date of birth (DD/MM/YYYY)\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "consent_form.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-11",
+      "quoted_passage": "which occur in a small proportion of cases",
+      "proposed_change": "Give the actual numbers, for example \"about 1 in X people\", for each risk.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-06",
+      "quoted_passage": "Take the analgesic as directed by your GP.",
+      "proposed_change": "Use plain words: \"Take the painkiller the way your doctor told you.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-06",
+      "quoted_passage": "Do not take NSAIDs if you have a history of GI bleeding.",
+      "proposed_change": "Explain the terms: name common anti-inflammatory painkillers such as ibuprofen, and say \"bleeding in your stomach or gut\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-12",
+      "quoted_passage": "It is not unreasonable to commence ambulation prior to your follow-up review.",
+      "proposed_change": "Write it as a positive sentence: \"You can start walking before your follow-up appointment.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-06",
+      "quoted_passage": "commence ambulation prior to",
+      "proposed_change": "Use \"start walking before\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-14",
+      "quoted_passage": "The dressing should be maintained in situ for a period of not less than five days",
+      "proposed_change": "Cut extra words: \"Leave the dressing on for at least five days.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-06",
+      "quoted_passage": "any evidence of erythema, purulent exudate or wound dehiscence must be reported without delay to the ward staff",
+      "proposed_change": "Use plain words: \"Call the ward straight away if the skin is red, pus comes out, or the wound opens.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.3.3",
+      "quoted_passage": "looks like the red picture on the right",
+      "proposed_change": "Describe the signs in words, for example \"if the skin around the wound is red, swollen or hot\", rather than pointing to the picture's position.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-1.4.1",
+      "quoted_passage": "the red picture",
+      "proposed_change": "Name the picture with a label or caption so it is not identified only by its colour.",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "discharge_information_sheet.pdf",
+      "chunk": 1,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Your follow-up review will be arranged pursuant to hospital policy.",
+      "proposed_change": "Say who will arrange it, for example: \"We will arrange your follow-up review.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.4",
+      "quoted_passage": "Referrals will be triaged by the CNC in accordance with clinical urgency.",
+      "proposed_change": "Write out the abbreviation in full the first time, for example \"Clinical Nurse Consultant (CNC)\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Referrals will be triaged by the CNC in accordance with clinical urgency.",
+      "proposed_change": "Use active voice: \"A senior nurse reads each referral and decides how soon you need to be seen.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.3",
+      "quoted_passage": "triaged",
+      "proposed_change": "Explain the word in plain terms, for example \"sorted by how urgently you need care\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "Appointments are allocated on a rolling basis.",
+      "proposed_change": "Say who does what: \"We give out appointments as they become free. We will contact you with a time.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.3",
+      "quoted_passage": "ambulatory care services",
+      "proposed_change": "Use plain words such as \"outpatient services, where you visit and go home the same day\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.3",
+      "quoted_passage": "allied health",
+      "proposed_change": "Give examples, such as \"physiotherapy, dietetics and other health therapies\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-08",
+      "quoted_passage": "In the event that you are unable to attend, you are required to notify the clinic in a timely manner.",
+      "proposed_change": "Say clearly what to do and when: \"If you cannot come, call the clinic at least 24 hours before your appointment.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "Failure to attend on two occasions may result in discharge back to your referrer.",
+      "proposed_change": "Use active voice: \"If you miss two appointments without telling us, we may send you back to the doctor who referred you.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "WCAG-3.1.3",
+      "quoted_passage": "discharge back to your referrer",
+      "proposed_change": "Explain in plain words: \"we may stop your care here and send you back to the doctor who referred you\".",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 0,
+      "criterion_id": "STYLE-10",
+      "quoted_passage": "and is to be read in conjunction with the relevant procedures and any applicable legislative instruments as amended from time to time.",
+      "proposed_change": "Use active voice and plain words, for example \"Staff must also follow our procedures and the law.\"",
+      "outcome": "finding",
+      "critic_verdict": "no critic"
+    },
+    {
+      "file": "service_access_policy.pdf",
+      "chunk": 1,
+      "outcome": "no_issue"
+    }
+  ]
+}
