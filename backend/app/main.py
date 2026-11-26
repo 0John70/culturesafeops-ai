@@ -1,10 +1,11 @@
+import logging
 import os
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
@@ -29,6 +30,23 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DatabaseDep = Annotated[Database, Depends(get_shared_database)]
 
 app = FastAPI(title="CultureSafeOps AI backend")
+logger = logging.getLogger(__name__)
+
+
+# Registered before CORS on purpose: middleware added later wraps it, so this error
+# reply still gets CORS headers. Without them the browser hides the reply and the
+# page wrongly says the backend could not be reached.
+@app.middleware("http")
+async def unexpected_error(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:
+        logger.exception("Unexpected error on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Something went wrong on the server. The error has been logged."},
+        )
+
 
 # The browser blocks calls from the frontend to this different address without this.
 app.add_middleware(
@@ -66,8 +84,9 @@ GraphDep = Annotated[object, Depends(get_review_graph)]
 
 class Decision(BaseModel):
     action: Literal["approve", "edit", "reject"]
-    reviewer: str
-    proposed_change: str | None = None
+    # Stripped first, so a name of only spaces counts as missing and is refused.
+    reviewer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    proposed_change: Annotated[str, StringConstraints(strip_whitespace=True)] | None = None
 
 
 def _finding_response(finding: Finding) -> dict:

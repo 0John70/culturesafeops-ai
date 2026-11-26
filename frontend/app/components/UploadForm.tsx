@@ -7,6 +7,8 @@ import { getProgress, runReview, uploadDocument, type ReviewProgress } from "@/l
 
 // How often to ask the backend how far the review has got.
 const POLL_MILLISECONDS = 2000;
+// Same limit as MAX_UPLOAD_BYTES in backend/app/main.py.
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 export default function UploadForm() {
   const router = useRouter();
@@ -19,6 +21,11 @@ export default function UploadForm() {
     event.preventDefault();
     if (!file) {
       setError("Choose a PDF file first.");
+      return;
+    }
+    // The backend refuses these too; checking here saves uploading a large file first.
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("This file is larger than the 10 MB limit.");
       return;
     }
     setError("");

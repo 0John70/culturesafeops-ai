@@ -128,7 +128,9 @@ def test_malformed_decision_is_refused(client, decision):
     "decision",
     [
         {"action": "approve", "reviewer": ""},
+        {"action": "approve", "reviewer": "   "},
         {"action": "edit", "reviewer": "R"},
+        {"action": "edit", "reviewer": "R", "proposed_change": "  "},
     ],
 )
 def test_incomplete_decision_is_refused_and_can_be_corrected(client, decision):
@@ -210,3 +212,22 @@ def test_audit_log_can_be_limited_to_one_document(client):
 
     assert entries and {entry["document_id"] for entry in entries} == {first}
     assert len(client.get("/api/audit").json()["entries"]) == 2 * len(entries)
+
+
+def test_unexpected_error_gives_a_json_reply_the_browser_can_read():
+    # No database fixture: the failure happens before one would be used.
+    def broken_database():
+        raise RuntimeError("simulated bug")
+
+    main.app.dependency_overrides[get_shared_database] = broken_database
+    try:
+        response = TestClient(main.app).get(
+            "/api/documents/any", headers={"Origin": "http://localhost:3000"}
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 500
+    assert "Something went wrong on the server" in response.json()["detail"]
+    # Without this header the browser hides the reply and shows "could not be reached".
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
