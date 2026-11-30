@@ -4,7 +4,7 @@
 
 A shared run sheet for each team member's 13 to 15 minute demo video (A3, due Wed 2 Dec, 11:55pm). Follow the same order so every video shows the required parts, and fill in the section marked as yours.
 
-Drafted 9 Nov 2026. Check it against the final build before recording, especially the commands and screen names.
+Drafted 9 Nov 2026 and checked against the final build on 1 Dec 2026: the commands, file names and screen names all match.
 
 ## What every video must show
 
@@ -28,7 +28,7 @@ docker compose up -d
 
 cd backend
 source .venv/bin/activate
-python -m app.data.criteria
+python -m app.data.criteria   # loads Chroma; only the baseline comparison needs it
 uvicorn app.main:app
 
 cd frontend
@@ -76,7 +76,7 @@ About 14 minutes in total. Times are a guide. The spoken lines are a starting po
 
 > "The frontend is Next.js and the backend is FastAPI. A LangGraph flow runs two agents. The Recommendation agent proposes changes and quotes the text it is about, and the Critic agent gives a verdict on each one. Then a citation check written in plain code, not an LLM, blocks anything whose criterion isn't in the library or whose quote isn't in the document. Everything else waits until a person decides."
 >
-> "MongoDB stores documents, findings and every decision. Chroma holds the criteria library. Each laptop chooses its LLM with one setting: a local Ollama model by default, or the Claude API on laptops that can't run it."
+> "MongoDB stores documents, findings and every decision. The agents get the whole criteria library, all 23 criteria, in their prompt. Chroma is used only by a simpler single-prompt version we built to compare against. Each laptop chooses its LLM with one setting: a local Ollama model by default, or the Claude API on laptops that can't run it."
 
 ### 4:00–5:00 The criteria library
 
@@ -111,7 +111,7 @@ cd backend
 pytest tests/test_citation.py -v
 ```
 
-> "The model doesn't always produce an invalid citation on demand, so here are the citation check's tests: a valid citation passes; a missing criterion, a changed word or an invented quote is blocked."
+> "The model doesn't always produce an invalid citation on demand, so here are the citation check's 18 tests: a valid citation passes; a missing criterion, a changed word or an invented quote is blocked."
 >
 > "Blocked findings never reach the reviewer, but they are recorded."
 
@@ -125,11 +125,11 @@ If the audit log has a real blocked entry, show it here: it is highlighted, labe
 
 ### 12:00–13:00 How well it works
 
-**Show:** the results table from `backend/eval/synthetic/README.md` or the report, updated with your team's final runs.
+**Show:** the baseline comparison table at the end of `backend/eval/synthetic/README.md`, or the results table in the report.
 
-> "On our three synthetic documents with 25 seeded problems, the local model found between 13 and 19 per run. It also flagged things outside our answer key, and runs vary, so a person has to check everything."
+> "On three synthetic documents with 25 seeded problems, the local model found 14 to 19 per run, and Claude found 22 to 23. A fresh run on the final code found 24. We also compared it with a simpler single-prompt version. It found 16 to 17 with Claude and 8 to 9 with the local model. It was cheaper and faster but missed more."
 >
-> "It missed colour and position problems, such as 'fields marked in red', and the Critic agent agreed with almost every finding, so the human reviewer is doing the real filtering."
+> "Runs vary, and the local model also flagged things outside our answer key. The Critic agent agreed with almost every finding, so the human reviewer is doing the real filtering."
 
 ### 13:00–14:30 Your contribution and reflection (yours to write)
 
