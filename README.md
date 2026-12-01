@@ -62,7 +62,11 @@ Tests that need MongoDB or Chroma are skipped, with a message, if `docker compos
 
 ## Demo
 
-The run sheet for the demo videos is in [`docs/demo-script.md`](docs/demo-script.md).
+The run sheet for the product demonstration recording is in [`docs/demo-script.md`](docs/demo-script.md).
+
+## Deployment and login
+
+This prototype runs locally only, with the steps above. There is no hosted version. It has no login: reviewer accounts and roles are future work, so the reviewer types a fictional name before deciding.
 
 ## Accessibility of this interface
 
