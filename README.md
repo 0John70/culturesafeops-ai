@@ -66,7 +66,14 @@ The run sheet for the product demonstration recording is in [`docs/demo-script.m
 
 ## Deployment and login
 
-This prototype runs locally only, with the steps above. There is no hosted version. It has no login: reviewer accounts and roles are future work, so the reviewer types a fictional name before deciding.
+An online copy of the prototype is at https://culturesafeops-ai.vercel.app (the frontend is hosted on Vercel). It uses the Claude API, so upload only synthetic or public PDFs, never real patient documents. The steps above still run the whole system on one laptop.
+
+It has no login: reviewer accounts and roles are future work, so the reviewer types a fictional name before deciding.
+
+If you host your own copy, set these in the host's settings, never in the repo:
+
+- Frontend: `BACKEND_URL` and `NEXT_PUBLIC_BACKEND_URL`, both pointing at the hosted backend.
+- Backend: `FRONTEND_ORIGIN` (the frontend's address, so the browser is allowed to call the backend), `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`, `MONGODB_URL` for the database, and `CHROMA_HOST` and `CHROMA_PORT` if the host also runs Chroma.
 
 ## Accessibility of this interface
 

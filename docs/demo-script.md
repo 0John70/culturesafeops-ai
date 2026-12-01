@@ -196,7 +196,7 @@ Also mention the frontend checks: the file size limit and the reviewer's name ar
 
 > "What it does not do matters as much. A clean result is not a statement that a document is accessible or culturally safe. In our tests the agents missed between 2 and 11 of 25 seeded problems, depending on the model, and the Critic agent agreed with almost every finding, so the citation check and the human reviewer are the real safeguards. Our results come from a small synthetic set with an answer key written by one person."
 >
-> "Unfinished, on purpose: scanned documents and OCR, separate Accessibility and Language agents, reviewer accounts and roles, OpenTelemetry, and integration with health systems. We also did not do a screen-reader check with VoiceOver or test with real users. The prototype runs locally only; there is no hosted version and no login."
+> "Unfinished, on purpose: scanned documents and OCR, separate Accessibility and Language agents, reviewer accounts and roles, OpenTelemetry, and integration with health systems. We also did not do a screen-reader check with VoiceOver or test with real users. There is no login: reviewer accounts and roles are future work. An online copy is linked in our submission; this demo runs from my own laptop."
 
 ### 10. 13:45–14:15 Close
 
